@@ -203,6 +203,11 @@
     align-items: center;
   }
   .form-card .range-row input { flex: 1; min-width: 0; }
+  .form-card .field-error {
+    color: var(--error);
+    font-size: 12px;
+    margin-top: 4px;
+  }
   .form-card .stepper {
     display: flex;
     gap: 6px;
@@ -455,6 +460,40 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }
 
+  // Field readers return null (left empty), { value } or { error }. An error
+  // is shown under the field and blocks sending, so nothing reaches the
+  // agent silently changed or silently dropped.
+  //
+  // The browser reports non-numeric text in a number input as an empty value
+  // with validity.badInput set, so that must be checked before the empty
+  // check or the entry would just disappear.
+  function readNumber(input) {
+    if (input.validity.badInput) return { error: "Anna luku." };
+    if (input.value === "") return null;
+    const n = Number(input.value);
+    return Number.isFinite(n) ? { value: n } : { error: "Anna luku." };
+  }
+
+  function readDate(input) {
+    if (input.validity.badInput) return { error: "Anna kelvollinen päivämäärä." };
+    if (!input.value) return null;
+    // ISO dates compare correctly as strings.
+    return input.value < todayIso() ? { error: "Päivä ei voi olla menneisyydessä." } : { value: input.value };
+  }
+
+  // Both ends empty means "not filled in"; only one end filled is an error,
+  // not a silently dropped entry. Ends entered backwards are swapped.
+  function readEnds(min, max, readEnd, check) {
+    const a = readEnd(min);
+    const b = readEnd(max);
+    if (a?.error || b?.error) return { error: a?.error ?? b?.error };
+    if (!a && !b) return null;
+    if (!a || !b) return { error: "Täytä molemmat päät tai jätä kenttä tyhjäksi." };
+    const error = check?.(a.value, b.value);
+    if (error) return { error };
+    return { value: a.value <= b.value ? { min: a.value, max: b.value } : { min: b.value, max: a.value } };
+  }
+
   // A two-ended input row (numbers or dates). The two ends are swapped on
   // read if entered backwards, so the reader always returns min <= max.
   function rangeInputs(type, labels) {
@@ -567,27 +606,18 @@
       if (field.type === "range") {
         const { row, min, max } = rangeInputs("number", ["vähintään", "enintään"]);
         wrap.appendChild(row);
-        readers.push(() => {
-          if (min.value === "" || max.value === "") return null;
-          const a = Number(min.value);
-          const b = Number(max.value);
-          if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
-          return [field.id, a <= b ? { min: a, max: b } : { min: b, max: a }];
-        });
+        readers.push({ id: field.id, wrap, read: () =>
+          readEnds(min, max, readNumber, (a, b) => (a < 0 || b < 0 ? "Arvo ei voi olla negatiivinen." : null)) });
       } else if (field.type === "date_range") {
         const { row, min, max } = rangeInputs("date", ["alkaen", "päättyen"]);
         wrap.appendChild(row);
-        readers.push(() => {
-          if (!min.value || !max.value) return null;
-          // ISO dates compare correctly as strings.
-          return [field.id, min.value <= max.value ? { min: min.value, max: max.value } : { min: max.value, max: min.value }];
-        });
+        readers.push({ id: field.id, wrap, read: () => readEnds(min, max, readDate) });
       } else if (field.type === "date") {
         const input = document.createElement("input");
         input.type = "date";
         input.min = todayIso();
         wrap.appendChild(input);
-        readers.push(() => (input.value ? [field.id, input.value] : null));
+        readers.push({ id: field.id, wrap, read: () => readDate(input) });
       } else if (field.type === "number" && field.purpose === "quantity") {
         // A count: whole numbers from 1, with +/- for one-handed use.
         const row = document.createElement("div");
@@ -599,7 +629,7 @@
         input.step = "1";
         input.placeholder = "1";
         const step = (delta) => {
-          const current = Number(input.value) || 0;
+          const current = Math.floor(Number(input.value)) || 0;
           input.value = String(Math.max(1, current + delta));
         };
         const minus = document.createElement("button");
@@ -614,11 +644,13 @@
         plus.addEventListener("click", () => step(1));
         row.append(minus, input, plus);
         wrap.appendChild(row);
-        readers.push(() => {
-          if (input.value === "") return null;
-          const n = Math.round(Number(input.value));
-          return Number.isFinite(n) && n >= 1 ? [field.id, n] : null;
-        });
+        readers.push({ id: field.id, wrap, read: () => {
+          const r = readNumber(input);
+          if (!r || r.error) return r;
+          // Reported back instead of rounded: 1.5 rooms is a question for
+          // the human, not something to guess.
+          return Number.isInteger(r.value) && r.value >= 1 ? r : { error: "Anna kokonaisluku, vähintään 1." };
+        } });
       } else if (field.type === "number") {
         const input = document.createElement("input");
         input.type = "number";
@@ -626,11 +658,10 @@
         input.min = "0";
         input.step = "any";
         wrap.appendChild(input);
-        readers.push(() => {
-          if (input.value === "") return null;
-          const n = Number(input.value);
-          return Number.isFinite(n) ? [field.id, n] : null;
-        });
+        readers.push({ id: field.id, wrap, read: () => {
+          const r = readNumber(input);
+          return r?.value < 0 ? { error: "Arvo ei voi olla negatiivinen." } : r;
+        } });
       } else if (field.type === "boolean") {
         const toggle = document.createElement("label");
         toggle.className = "switch";
@@ -645,15 +676,15 @@
         input.addEventListener("change", () => { state.textContent = input.checked ? "kyllä" : "ei"; });
         toggle.append(input, track, state);
         wrap.appendChild(toggle);
-        readers.push(() => [field.id, input.checked]);
+        readers.push({ id: field.id, wrap, read: () => ({ value: input.checked }) });
       } else {
         const input = document.createElement("input");
         input.type = "text";
         wrap.appendChild(input);
-        readers.push(() => {
+        readers.push({ id: field.id, wrap, read: () => {
           const v = input.value.trim();
-          return v ? [field.id, v] : null;
-        });
+          return v ? { value: v } : null;
+        } });
       }
       // Tie the field's label to its first input, for screen readers and so
       // tapping the label focuses the input.
@@ -664,13 +695,25 @@
       }
       container.appendChild(wrap);
     }
+    // Returns { values, ok }; ok is false when any field showed an error.
     return function collect() {
       const values = {};
-      for (const read of readers) {
+      let ok = true;
+      for (const { id, wrap, read } of readers) {
+        wrap.querySelector(".field-error")?.remove();
         const entry = read();
-        if (entry) values[entry[0]] = entry[1];
+        if (entry?.error) {
+          ok = false;
+          const error = document.createElement("div");
+          error.className = "field-error";
+          error.setAttribute("role", "alert");
+          error.textContent = entry.error;
+          wrap.appendChild(error);
+        } else if (entry) {
+          values[id] = entry.value;
+        }
       }
-      return values;
+      return { values, ok };
     };
   }
 
@@ -697,8 +740,9 @@
     submitBtn.className = "submit-form";
     submitBtn.textContent = "Lähetä";
     submitBtn.addEventListener("click", () => {
+      const { values, ok } = collect();
+      if (!ok) return;
       submitBtn.disabled = true;
-      const values = collect();
       const parts = form.fields
         .filter((f) => Object.prototype.hasOwnProperty.call(values, f.id))
         .map((f) => `${f.label}: ${formatFieldValue(f, values[f.id])}`);
@@ -791,8 +835,9 @@
     submitBtn.className = "submit-form";
     submitBtn.textContent = "Lähetä";
     submitBtn.addEventListener("click", () => {
+      const { values, ok } = collect();
+      if (!ok) return;
       submitBtn.disabled = true;
-      const values = collect();
       const parts = form.fields
         .filter((f) => Object.prototype.hasOwnProperty.call(values, f.id))
         .map((f) => `${f.label}: ${formatFieldValue(f, values[f.id])}`);

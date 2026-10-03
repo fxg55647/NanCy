@@ -141,6 +141,9 @@ try {
   await shot(page, "01-confirmation-menu");
   await page.getByRole("button", { name: "Tarkenna lomakkeella" }).click();
   await shot(page, "02-form-editor");
+  await page.getByLabel("Montako kappaletta").fill("1.5");
+  await page.getByRole("button", { name: "Lähetä", exact: true }).first().click();
+  await shot(page, "02a-form-error");
   await page.getByLabel("Enimmäishinta (EUR) *").fill("1500");
   await page.locator('input[type="date"]').fill(isoDateInDays(10));
   await page.getByRole("button", { name: "enemmän" }).click();
