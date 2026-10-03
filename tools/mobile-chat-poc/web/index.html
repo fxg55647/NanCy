@@ -172,6 +172,10 @@
     gap: 8px;
     font-size: 13px;
   }
+  /* Inputs are width: 100% plus padding, and a date input's intrinsic
+     minimum width would otherwise stretch these grid columns past the card. */
+  .form-card, .form-card * { box-sizing: border-box; }
+  .form-card, .form-card .field-editor { grid-template-columns: minmax(0, 1fr); }
   .form-card .field label {
     display: block;
     font-weight: 600;
@@ -439,7 +443,9 @@
   }
 
   function formatFieldValue(field, value) {
-    if ((field.type === "range" || field.type === "date_range") && value && typeof value === "object") return `${value.min}–${value.max}`;
+    if (field.type === "range" && value && typeof value === "object") return `${value.min}–${value.max}`;
+    // ISO dates already contain hyphens, so spell the span out.
+    if (field.type === "date_range" && value && typeof value === "object") return `${value.min} – ${value.max}`;
     if (typeof value === "boolean") return value ? "kyllä" : "ei";
     return String(value);
   }

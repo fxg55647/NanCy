@@ -51,6 +51,22 @@ const confirmationReply =
   "Reply y to proceed, any other reply cancels.\n512034\n\n" +
   "NanCy: tästä pyynnöstä puuttuu muutama olennainen tieto — enimmäishinta, toimitusaika ja vaaditut ominaisuudet.\n\n" +
   `[NANCY_FORM]${JSON.stringify(form)}[/NANCY_FORM]`;
+const travelForm = {
+  confirmationId: "512035",
+  offersGatherFirst: true,
+  gatherFirstDefaultCount: 4,
+  fields: [
+    { id: "date_range", purpose: "date_range", kind: "specification", type: "date_range", label: "Majoituksen päivät", why: "Tulo- ja lähtöpäivä.", required: true },
+    { id: "price_range", purpose: "price_range", kind: "authorization", type: "range", label: "Hinta per yö (EUR)", why: "Varausta ei tehdä tämän ulkopuolelta.", required: true },
+    { id: "quantity", purpose: "quantity", kind: "specification", type: "number", label: "Montako huonetta", why: "Yksi vai useampi huone.", required: false },
+    { id: "free_text_detail", purpose: "free_text_detail", kind: "specification", type: "text", label: "Muuta huomioitavaa", why: "Esim. aamiainen, pysäköinti.", required: false },
+  ],
+};
+const travelReply =
+  "Formal confirmation: Varaa hotellihuone Tampereen keskustasta.\n" +
+  "Reply y to proceed, any other reply cancels.\n512035\n\n" +
+  "NanCy: pyynnöstä puuttuvat päivämäärät, hintataso ja huoneiden määrä.\n\n" +
+  `[NANCY_FORM]${JSON.stringify(travelForm)}[/NANCY_FORM]`;
 const resultsReply =
   "Löysin viisi vaihtoehtoa, jotka sopivat rajauksiin:\n\n" +
   `[NANCY_RESULTS]${JSON.stringify({
@@ -70,6 +86,7 @@ function isoDateInDays(days) {
 
 function replyFor(text) {
   if (/kannettava/i.test(text)) return confirmationReply;
+  if (/hotelli/i.test(text)) return travelReply;
   if (/vaihtoehdot|näytä/i.test(text)) return resultsReply;
   return "Selvä, jatkan tällä.";
 }
@@ -142,6 +159,22 @@ try {
   page = await freshConversation(ask);
   await page.getByRole("button", { name: "Kuvaile tekstillä" }).click();
   await shot(page, "05-free-text");
+  await page.close();
+
+  page = await freshConversation("Varaa hotelli Tampereelta");
+  await page.getByRole("button", { name: "Tarkenna lomakkeella" }).click();
+  await shot(page, "08-travel-form");
+  await page.getByLabel("alkaen").fill(isoDateInDays(14));
+  await page.getByLabel("päättyen").fill(isoDateInDays(16));
+  await page.getByLabel("vähintään").fill("80");
+  await page.getByLabel("enintään").fill("140");
+  await page.getByRole("button", { name: "enemmän" }).click();
+  await page.getByRole("button", { name: "enemmän" }).click();
+  await page.getByLabel("Muuta huomioitavaa").fill("aamiainen ja pysäköinti");
+  await shot(page, "09-travel-form-filled");
+  await page.getByRole("button", { name: "Lähetä", exact: true }).first().click();
+  await page.getByText("Selvä, jatkan tällä.").waitFor();
+  await shot(page, "10-travel-form-sent");
   await page.close();
 
   page = await context.newPage();
