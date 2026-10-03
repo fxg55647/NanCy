@@ -72,6 +72,8 @@
     gap: 8px;
     background: var(--panel);
   }
+  /* display: grid above would otherwise override the hidden attribute. */
+  #settings[hidden] { display: none; }
   #settings label {
     font-size: 12px;
     color: var(--muted);

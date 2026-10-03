@@ -260,6 +260,24 @@ and point the page's "A2A-osoite" setting at a same-origin proxy path, not the
 Gateway's own port directly — confirmed necessary against a real phone, see
 "What broke" item 3.
 
+### Screenshots without a gateway
+
+```
+node tools/mobile-chat-poc/screenshots.mjs [outDir]
+```
+
+Opens `web/index.html` in headless Chrome/Edge at phone size (390×844, 2×)
+and answers the A2A endpoint with canned replies shaped like real NanCy
+output: a confirmation with a `[NANCY_FORM]` block, and a `[NANCY_RESULTS]`
+list. Nothing leaves the machine. It saves seven states (response menu, form
+editor, gather choice, gather form, free text, results as list and as
+cards), each as `NN-name.png` (what the phone shows, chat scrolled to the
+bottom) and `NN-name-full.png` (the whole conversation). The default
+`outDir` is `tools/mobile-chat-poc/screenshots/` (gitignored). It uses the
+`playwright-core` already in `node_modules`; set `CHROME_PATH` if Chrome or
+Edge is not in a standard location. The canned replies are illustrative,
+not real reviewer output. Edit them in the script to show other forms.
+
 ## Files
 
 - `client.mjs` — the terminal POC client: no dependencies beyond Node's
@@ -267,6 +285,8 @@ Gateway's own port directly — confirmed necessary against a real phone, see
   `contextId`). Exports its core functions so test scripts can reuse them
   without starting the interactive REPL.
 - `web/index.html` — the browser/phone equivalent of `client.mjs`. See above.
+- `screenshots.mjs` — phone-sized screenshots of `web/index.html` with canned
+  replies, no gateway. See above.
 - `config-snippet.json5` — the exact `channels.a2a` block to add to a test
   profile's config.
 - `test/run-isolated-a2a-test.mts` — automated end-to-end test against a
