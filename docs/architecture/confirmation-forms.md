@@ -5,11 +5,14 @@ Status: **v1 implemented** in `src/confirmation/forms.ts`, wired into
 `tools/mobile-chat-poc/web/index.html`. This is a deliberate scope cut from
 the design below, decided when implementation started:
 
-- **Only number/range/text/boolean field types.** No select/multiselect
+- **Only number/range/date/text/boolean field types** (`date` and
+  `date_range` added 2026-10-03: `date_or_deadline` and `date_range` now get
+  an ISO-date picker instead of free text, so the agent never has to
+  interpret "next Friday"). No select/multiselect
   authorization fields, and therefore no trusted-config option-list source
   either — this sidesteps "Where trusted option lists would come from"
   (still open, still undecided) entirely, since every v1 `FieldPurpose`
-  resolves to one of those four plain types by a fixed lookup table, never
+  resolves to one of those plain types by a fixed lookup table, never
   the model's own choice. The two motivating examples (a price range, a
   time range) are both numeric spans, not enumerated choices, so this
   covers the cases that prompted the feature.

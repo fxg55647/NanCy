@@ -269,8 +269,8 @@ node tools/mobile-chat-poc/screenshots.mjs [outDir]
 Opens `web/index.html` in headless Chrome/Edge at phone size (390×844, 2×)
 and answers the A2A endpoint with canned replies shaped like real NanCy
 output: a confirmation with a `[NANCY_FORM]` block, and a `[NANCY_RESULTS]`
-list. Nothing leaves the machine. It saves seven states (response menu, form
-editor, gather choice, gather form, free text, results as list and as
+list. Nothing leaves the machine. It saves eight states (response menu, form
+editor empty and filled in, gather choice, gather form, free text, results as list and as
 cards), each as `NN-name.png` (what the phone shows, chat scrolled to the
 bottom) and `NN-name-full.png` (the whole conversation). The default
 `outDir` is `tools/mobile-chat-poc/screenshots/` (gitignored). It uses the

@@ -34,6 +34,20 @@ function auditRecordPath(rootDir: string, id: string): string {
 
 // --- parseFormGenerationResponse (pure) ---
 
+test("date purposes get the date picker types from the fixed table, not the model's own type", () => {
+  const raw = JSON.stringify({
+    fields: [
+      { purpose: "date_or_deadline", label: "Deliver by?", why: "deadline", required: false, type: "text" },
+      { purpose: "date_range", label: "Travel dates?", why: "window", required: false, type: "number" },
+    ],
+  });
+  const form = parseFormGenerationResponse(raw, "123456");
+  assert.deepEqual(form.fields.map((f) => [f.purpose, f.type, f.kind]), [
+    ["date_or_deadline", "date", "specification"],
+    ["date_range", "date_range", "specification"],
+  ]);
+});
+
 test("parseFormGenerationResponse fixes kind/type from purpose, regardless of anything else the model returns", () => {
   const raw = JSON.stringify({ fields: [{ purpose: "price_range", label: "Price range?", why: "sets a spend limit", required: true, kind: "specification", type: "select" }] });
   const form = parseFormGenerationResponse(raw, "123456");

@@ -4,7 +4,7 @@
 // instead of only a text note. See that doc for the full design and the
 // open questions this v1 deliberately defers (select/multiselect
 // authorization fields and their trusted-config option-list source — every
-// field purpose here is numeric/range/text/boolean instead, so there is no
+// field purpose here is numeric/range/date/text/boolean instead, so there is no
 // model-controlled option list to defend against in the first place).
 //
 // A field's `purpose` is the only thing the model ever chooses; `kind` and
@@ -40,7 +40,9 @@ export type FieldPurpose =
   | "required_specs"
   | "free_text_detail";
 
-type FieldTypeName = "number" | "range" | "text" | "boolean";
+// "date" / "date_range" values are ISO calendar dates (YYYY-MM-DD) picked in a
+// calendar, so the target agent never has to interpret "next Friday".
+type FieldTypeName = "number" | "range" | "date" | "date_range" | "text" | "boolean";
 
 interface PurposeDef {
   kind: FieldKind;
@@ -53,8 +55,8 @@ interface PurposeDef {
 const PURPOSE_DEFS: Record<FieldPurpose, PurposeDef> = {
   price_ceiling: { kind: "authorization", type: "number" },
   price_range: { kind: "authorization", type: "range" },
-  date_or_deadline: { kind: "specification", type: "text" },
-  date_range: { kind: "specification", type: "text" },
+  date_or_deadline: { kind: "specification", type: "date" },
+  date_range: { kind: "specification", type: "date_range" },
   quantity: { kind: "specification", type: "number" },
   required_specs: { kind: "specification", type: "text" },
   free_text_detail: { kind: "specification", type: "text" },

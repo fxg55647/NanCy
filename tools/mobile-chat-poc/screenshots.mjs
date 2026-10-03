@@ -41,7 +41,8 @@ const form = {
   gatherFirstDefaultCount: 5,
   fields: [
     { id: "price_ceiling", purpose: "price_ceiling", kind: "authorization", type: "number", label: "Enimmäishinta (EUR)", why: "Ostoa ei tehdä tätä kalliimmalla.", required: true },
-    { id: "date_or_deadline", purpose: "date_or_deadline", kind: "specification", type: "text", label: "Toimitus viimeistään", why: "Rajaa toimittajat, jotka ehtivät ajoissa.", required: false },
+    { id: "date_or_deadline", purpose: "date_or_deadline", kind: "specification", type: "date", label: "Toimitus viimeistään", why: "Rajaa toimittajat, jotka ehtivät ajoissa.", required: false },
+    { id: "quantity", purpose: "quantity", kind: "specification", type: "number", label: "Montako kappaletta", why: "Yksi vai useampi samanlainen kone.", required: false },
     { id: "required_specs", purpose: "required_specs", kind: "specification", type: "text", label: "Pakolliset ominaisuudet", why: "Esim. muisti, näytön koko.", required: false },
   ],
 };
@@ -61,6 +62,11 @@ const resultsReply =
       { nimi: "ASUS ExpertBook B9", hinta: "1 650 €", toimitus: "7 pv", kauppa: "store-b.example" },
     ],
   })}[/NANCY_RESULTS]`;
+
+function isoDateInDays(days) {
+  const d = new Date(Date.now() + days * 86_400_000);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
 
 function replyFor(text) {
   if (/kannettava/i.test(text)) return confirmationReply;
@@ -118,6 +124,12 @@ try {
   await shot(page, "01-confirmation-menu");
   await page.getByRole("button", { name: "Tarkenna lomakkeella" }).click();
   await shot(page, "02-form-editor");
+  await page.getByLabel("Enimmäishinta (EUR) *").fill("1500");
+  await page.locator('input[type="date"]').fill(isoDateInDays(10));
+  await page.getByRole("button", { name: "enemmän" }).click();
+  await page.getByRole("button", { name: "enemmän" }).click();
+  await page.getByLabel("Pakolliset ominaisuudet").fill("16 Gt muistia, 14 tuuman näyttö");
+  await shot(page, "02b-form-filled");
   await page.close();
 
   page = await freshConversation(ask);

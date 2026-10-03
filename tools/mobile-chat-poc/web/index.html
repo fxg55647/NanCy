@@ -183,7 +183,8 @@
     margin-bottom: 4px;
   }
   .form-card .field input[type="text"],
-  .form-card .field input[type="number"] {
+  .form-card .field input[type="number"],
+  .form-card .field input[type="date"] {
     width: 100%;
     padding: 6px 8px;
     border-radius: 6px;
@@ -198,6 +199,58 @@
     align-items: center;
   }
   .form-card .range-row input { flex: 1; min-width: 0; }
+  .form-card .stepper {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .form-card .stepper input { flex: 1; min-width: 0; text-align: center; }
+  .form-card .stepper button {
+    width: 36px;
+    height: 34px;
+    flex: none;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 18px;
+    line-height: 1;
+  }
+  .form-card .switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 400;
+    cursor: pointer;
+  }
+  .form-card .switch input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+  .form-card .switch .track {
+    position: relative;
+    width: 40px;
+    height: 22px;
+    border-radius: 11px;
+    background: var(--border);
+    transition: background 0.15s;
+  }
+  .form-card .switch .track::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.15s;
+  }
+  .form-card .switch input:checked + .track { background: var(--you-bubble); }
+  .form-card .switch input:checked + .track::after { transform: translateX(18px); }
+  .form-card .switch input:focus-visible + .track { outline: 2px solid var(--you-bubble); outline-offset: 2px; }
   .form-card button.submit-form {
     justify-self: start;
     padding: 6px 14px;
@@ -386,8 +439,38 @@
   }
 
   function formatFieldValue(field, value) {
-    if (field.type === "range" && value && typeof value === "object") return `${value.min}–${value.max}`;
+    if ((field.type === "range" || field.type === "date_range") && value && typeof value === "object") return `${value.min}–${value.max}`;
+    if (typeof value === "boolean") return value ? "kyllä" : "ei";
     return String(value);
+  }
+
+  function todayIso() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  // A two-ended input row (numbers or dates). The two ends are swapped on
+  // read if entered backwards, so the reader always returns min <= max.
+  function rangeInputs(type, labels) {
+    const row = document.createElement("div");
+    row.className = "range-row";
+    const min = document.createElement("input");
+    const max = document.createElement("input");
+    for (const [input, label] of [[min, labels[0]], [max, labels[1]]]) {
+      input.type = type;
+      input.setAttribute("aria-label", label);
+      if (type === "number") {
+        input.placeholder = label;
+        input.inputMode = "decimal";
+        input.min = "0";
+        input.step = "any";
+      } else {
+        input.min = todayIso();
+      }
+    }
+    if (type === "date") min.addEventListener("change", () => { if (min.value) max.min = min.value; });
+    row.append(min, document.createTextNode("–"), max);
+    return { row, min, max };
   }
 
   // NONE of these buttons are themselves consent — only "Etene näillä
@@ -476,15 +559,7 @@
         wrap.appendChild(why);
       }
       if (field.type === "range") {
-        const row = document.createElement("div");
-        row.className = "range-row";
-        const min = document.createElement("input");
-        min.type = "number";
-        min.placeholder = "min";
-        const max = document.createElement("input");
-        max.type = "number";
-        max.placeholder = "max";
-        row.append(min, document.createTextNode("–"), max);
+        const { row, min, max } = rangeInputs("number", ["vähintään", "enintään"]);
         wrap.appendChild(row);
         readers.push(() => {
           if (min.value === "" || max.value === "") return null;
@@ -493,9 +568,57 @@
           if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
           return [field.id, a <= b ? { min: a, max: b } : { min: b, max: a }];
         });
+      } else if (field.type === "date_range") {
+        const { row, min, max } = rangeInputs("date", ["alkaen", "päättyen"]);
+        wrap.appendChild(row);
+        readers.push(() => {
+          if (!min.value || !max.value) return null;
+          // ISO dates compare correctly as strings.
+          return [field.id, min.value <= max.value ? { min: min.value, max: max.value } : { min: max.value, max: min.value }];
+        });
+      } else if (field.type === "date") {
+        const input = document.createElement("input");
+        input.type = "date";
+        input.min = todayIso();
+        wrap.appendChild(input);
+        readers.push(() => (input.value ? [field.id, input.value] : null));
+      } else if (field.type === "number" && field.purpose === "quantity") {
+        // A count: whole numbers from 1, with +/- for one-handed use.
+        const row = document.createElement("div");
+        row.className = "stepper";
+        const input = document.createElement("input");
+        input.type = "number";
+        input.inputMode = "numeric";
+        input.min = "1";
+        input.step = "1";
+        input.placeholder = "1";
+        const step = (delta) => {
+          const current = Number(input.value) || 0;
+          input.value = String(Math.max(1, current + delta));
+        };
+        const minus = document.createElement("button");
+        minus.type = "button";
+        minus.textContent = "−";
+        minus.setAttribute("aria-label", "vähemmän");
+        minus.addEventListener("click", () => step(-1));
+        const plus = document.createElement("button");
+        plus.type = "button";
+        plus.textContent = "+";
+        plus.setAttribute("aria-label", "enemmän");
+        plus.addEventListener("click", () => step(1));
+        row.append(minus, input, plus);
+        wrap.appendChild(row);
+        readers.push(() => {
+          if (input.value === "") return null;
+          const n = Math.round(Number(input.value));
+          return Number.isFinite(n) && n >= 1 ? [field.id, n] : null;
+        });
       } else if (field.type === "number") {
         const input = document.createElement("input");
         input.type = "number";
+        input.inputMode = "decimal";
+        input.min = "0";
+        input.step = "any";
         wrap.appendChild(input);
         readers.push(() => {
           if (input.value === "") return null;
@@ -503,9 +626,19 @@
           return Number.isFinite(n) ? [field.id, n] : null;
         });
       } else if (field.type === "boolean") {
+        const toggle = document.createElement("label");
+        toggle.className = "switch";
         const input = document.createElement("input");
         input.type = "checkbox";
-        wrap.appendChild(input);
+        input.setAttribute("role", "switch");
+        const track = document.createElement("span");
+        track.className = "track";
+        const state = document.createElement("span");
+        state.className = "state";
+        state.textContent = "ei";
+        input.addEventListener("change", () => { state.textContent = input.checked ? "kyllä" : "ei"; });
+        toggle.append(input, track, state);
+        wrap.appendChild(toggle);
         readers.push(() => [field.id, input.checked]);
       } else {
         const input = document.createElement("input");
@@ -515,6 +648,13 @@
           const v = input.value.trim();
           return v ? [field.id, v] : null;
         });
+      }
+      // Tie the field's label to its first input, for screen readers and so
+      // tapping the label focuses the input.
+      const firstInput = wrap.querySelector("input");
+      if (firstInput) {
+        firstInput.id = `field-${field.id}-${uuid()}`;
+        label.htmlFor = firstInput.id;
       }
       container.appendChild(wrap);
     }
