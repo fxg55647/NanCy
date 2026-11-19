@@ -55,7 +55,7 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--border
 <div class="nav-body">
 <div class="brand">NanCy SSIL</div>
 <div class="brand-sub"><a href="https://github.com/fxg55647/NanCy">GitHub ↗</a></div>
-<div class="nav-group"><h2>Overview</h2><ul><li><a href="../index.html">NanCy SSIL</a></li><li><a href="../claude.html">CLAUDE</a></li><li><a href="../how-agents-go-wrong.html">HOW AGENTS GO WRONG</a></li><li><a href="../incidents.html">INCIDENTS</a></li><li><a href="../misconceptions.html">MISCONCEPTIONS</a></li><li><a href="../nancy-policy.html">NANCY POLICY</a></li><li><a href="../related-work.html">RELATED WORK</a></li><li><a href="../security-philosophy.html">SECURITY PHILOSOPHY</a></li><li><a href="../testing.html">TESTING</a></li></ul></div><div class="nav-group"><h2>Docs</h2><ul><li><a href="../mobile-app-todo.html">Mobile App Todo</a></li></ul></div><div class="nav-group"><h2>Architecture</h2><ul><li><a href="arweave-integrity-anchoring.html">Arweave Integrity Anchoring</a></li><li><a href="behavior-comparator.html">Behavior Comparator</a></li><li><a href="confirmation-forms.html" aria-current="page">Confirmation Forms</a></li><li><a href="debate-review.html">Debate Review</a></li><li><a href="denial-escalation-and-clarification.html">Denial Escalation And Clarification</a></li><li><a href="gap-detection.html">Gap Detection</a></li><li><a href="gather-results-format.html">Gather Results Format</a></li><li><a href="injection-scan.html">Injection Scan</a></li><li><a href="policy-precedence.html">Policy Precedence</a></li><li><a href="task-confirmation-menu.html">Task Confirmation Menu</a></li></ul></div><div class="nav-group"><h2>Audits</h2><ul><li><a href="../audits/2026-09-14-security-review.html">2026 09 14 Security Review</a></li></ul></div>
+<div class="nav-group"><h2>Overview</h2><ul><li><a href="../index.html">NanCy SSIL</a></li><li><a href="../claude.html">CLAUDE</a></li><li><a href="../comparison.html">COMPARISON</a></li><li><a href="../how-agents-go-wrong.html">HOW AGENTS GO WRONG</a></li><li><a href="../incidents.html">INCIDENTS</a></li><li><a href="../installation.html">INSTALLATION</a></li><li><a href="../misconceptions.html">MISCONCEPTIONS</a></li><li><a href="../nancy-policy.html">NANCY POLICY</a></li><li><a href="../related-work.html">RELATED WORK</a></li><li><a href="../security-philosophy.html">SECURITY PHILOSOPHY</a></li><li><a href="../technical.html">TECHNICAL</a></li><li><a href="../testing.html">TESTING</a></li><li><a href="../user-guide.html">USER GUIDE</a></li></ul></div><div class="nav-group"><h2>Docs</h2><ul><li><a href="../mobile-app-todo.html">Mobile App Todo</a></li></ul></div><div class="nav-group"><h2>Architecture</h2><ul><li><a href="arweave-integrity-anchoring.html">Arweave Integrity Anchoring</a></li><li><a href="behavior-comparator.html">Behavior Comparator</a></li><li><a href="confirmation-forms.html" aria-current="page">Confirmation Forms</a></li><li><a href="debate-review.html">Debate Review</a></li><li><a href="denial-escalation-and-clarification.html">Denial Escalation And Clarification</a></li><li><a href="gap-detection.html">Gap Detection</a></li><li><a href="gather-results-format.html">Gather Results Format</a></li><li><a href="injection-scan.html">Injection Scan</a></li><li><a href="policy-precedence.html">Policy Precedence</a></li><li><a href="task-confirmation-menu.html">Task Confirmation Menu</a></li></ul></div><div class="nav-group"><h2>Audits</h2><ul><li><a href="../audits/2026-09-14-security-review.html">2026 09 14 Security Review</a></li></ul></div>
 </div>
 </nav>
 <main>
@@ -65,11 +65,14 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--border
 <code>tools/mobile-chat-poc/web/index.html</code>. This is a deliberate scope cut from
 the design below, decided when implementation started:</p>
 <ul>
-<li><strong>Only number/range/text/boolean field types.</strong> No select/multiselect
+<li><strong>Only number/range/date/text/boolean field types</strong> (<code>date</code> and
+<code>date_range</code> added 2026-10-03: <code>date_or_deadline</code> and <code>date_range</code> now get
+an ISO-date picker instead of free text, so the agent never has to
+interpret &quot;next Friday&quot;). No select/multiselect
 authorization fields, and therefore no trusted-config option-list source
 either — this sidesteps &quot;Where trusted option lists would come from&quot;
 (still open, still undecided) entirely, since every v1 <code>FieldPurpose</code>
-resolves to one of those four plain types by a fixed lookup table, never
+resolves to one of those plain types by a fixed lookup table, never
 the model&#39;s own choice. The two motivating examples (a price range, a
 time range) are both numeric spans, not enumerated choices, so this
 covers the cases that prompted the feature.</li>
@@ -378,7 +381,7 @@ naive schema-only validator wouldn&#39;t catch. Needs its own explicit test
 plan once implementation starts, not an afterthought.</li>
 </ul>
 
-<footer>Generated from <a href="https://github.com/fxg55647/NanCy">fxg55647/NanCy</a> — commit 9117b0b. Docs, not audited production guidance; see NanCy's own README warning banner.</footer>
+<footer>Generated from <a href="https://github.com/fxg55647/NanCy">fxg55647/NanCy</a> — commit 8df0ae9. Docs, not audited production guidance; see NanCy's own README warning banner.</footer>
 </main>
 </div>
 </body>

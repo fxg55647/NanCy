@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INSTALLATION — NanCy SSIL</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1a1a1a; --muted: #5b6472; --border: #e2e5ea;
+  --accent: #7c3aed; --code-bg: #f4f4f7; --nav-bg: #fafafa;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14161c; --fg: #eef0f4; --muted: #9aa3b2; --border: #2a2e38;
+    --accent: #b794f6; --code-bg: #1c1f27; --nav-bg: #191b22;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); }
+.layout { display: flex; min-height: 100vh; }
+nav.sidebar { width: 260px; flex-shrink: 0; background: var(--nav-bg); border-right: 1px solid var(--border); padding: 24px 16px; }
+nav.sidebar h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 20px 0 6px; }
+nav.sidebar ul { list-style: none; margin: 0; padding: 0; }
+nav.sidebar li a { display: block; padding: 4px 8px; border-radius: 6px; text-decoration: none; color: var(--fg); font-size: 14px; }
+nav.sidebar li a[aria-current="page"] { background: var(--accent); color: #fff; }
+nav.sidebar li a:hover { background: var(--border); }
+.brand { font-weight: 700; font-size: 18px; margin-bottom: 4px; }
+.brand-sub { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+main { flex: 1; min-width: 0; padding: 40px clamp(16px, 5vw, 64px); max-width: 860px; }
+main h1:first-child { margin-top: 0; }
+pre { background: var(--code-bg); padding: 14px 16px; overflow-x: auto; border-radius: 8px; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; overflow-x: auto; display: block; }
+th, td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+blockquote { border-left: 3px solid var(--accent); margin: 0; padding: 0 16px; color: var(--muted); }
+img { max-width: 100%; }
+footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+#nav-toggle { display: none; }
+.nav-toggle-label { display: none; }
+@media (max-width: 800px) {
+  .layout { display: block; }
+  nav.sidebar { width: auto; border-right: none; border-bottom: 1px solid var(--border); }
+  #nav-toggle:not(:checked) ~ .layout nav.sidebar .nav-body { display: none; }
+  .nav-toggle-label { display: block; padding: 16px; cursor: pointer; font-weight: 600; }
+}
+</style>
+</head>
+<body>
+<input type="checkbox" id="nav-toggle">
+<div class="layout">
+<nav class="sidebar">
+<label class="nav-toggle-label" for="nav-toggle">☰ Docs menu</label>
+<div class="nav-body">
+<div class="brand">NanCy SSIL</div>
+<div class="brand-sub"><a href="https://github.com/fxg55647/NanCy">GitHub ↗</a></div>
+<div class="nav-group"><h2>Overview</h2><ul><li><a href="index.html">NanCy SSIL</a></li><li><a href="claude.html">CLAUDE</a></li><li><a href="comparison.html">COMPARISON</a></li><li><a href="how-agents-go-wrong.html">HOW AGENTS GO WRONG</a></li><li><a href="incidents.html">INCIDENTS</a></li><li><a href="installation.html" aria-current="page">INSTALLATION</a></li><li><a href="misconceptions.html">MISCONCEPTIONS</a></li><li><a href="nancy-policy.html">NANCY POLICY</a></li><li><a href="related-work.html">RELATED WORK</a></li><li><a href="security-philosophy.html">SECURITY PHILOSOPHY</a></li><li><a href="technical.html">TECHNICAL</a></li><li><a href="testing.html">TESTING</a></li><li><a href="user-guide.html">USER GUIDE</a></li></ul></div><div class="nav-group"><h2>Docs</h2><ul><li><a href="mobile-app-todo.html">Mobile App Todo</a></li></ul></div><div class="nav-group"><h2>Architecture</h2><ul><li><a href="architecture/arweave-integrity-anchoring.html">Arweave Integrity Anchoring</a></li><li><a href="architecture/behavior-comparator.html">Behavior Comparator</a></li><li><a href="architecture/confirmation-forms.html">Confirmation Forms</a></li><li><a href="architecture/debate-review.html">Debate Review</a></li><li><a href="architecture/denial-escalation-and-clarification.html">Denial Escalation And Clarification</a></li><li><a href="architecture/gap-detection.html">Gap Detection</a></li><li><a href="architecture/gather-results-format.html">Gather Results Format</a></li><li><a href="architecture/injection-scan.html">Injection Scan</a></li><li><a href="architecture/policy-precedence.html">Policy Precedence</a></li><li><a href="architecture/task-confirmation-menu.html">Task Confirmation Menu</a></li></ul></div><div class="nav-group"><h2>Audits</h2><ul><li><a href="audits/2026-09-14-security-review.html">2026 09 14 Security Review</a></li></ul></div>
+</div>
+</nav>
+<main>
+<h1 id="installing-and-configuring-nancy">Installing and configuring NanCy</h1>
+<p>See <a href="index.html#deployment-requirements-and-coverage">Deployment requirements and coverage</a> before enabling the plugin.</p>
+<p><a href="index.html">Overview</a> · <a href="user-guide.html">User guide</a> · <a href="technical.html">Technical reference</a></p>
+<p>This guide is for the person configuring OpenClaw. You need access to its configuration files and the ability to restart its gateway, the running service that connects the assistant to its tools and chat channels. NanCy is an add-on to that installation.</p>
+<p>Follow steps 1–4. The optional settings under step 2 can be revisited after the basic setup. Configure the reviewer&#39;s API access separately from the assistant&#39;s own model. Existing OpenClaw permissions and approvals remain in force.</p>
+<h3 id="prerequisites">Prerequisites</h3>
+<ul>
+<li><a href="https://openclaw.ai">OpenClaw</a> installed and running</li>
+<li>A supported LLM API key (Google Gemini, OpenAI, Anthropic, or any OpenAI-compatible provider)</li>
+</ul>
+<h3 id="1-clone-the-plugin">1. Clone the plugin</h3>
+<pre><code class="language-bash">git clone https://github.com/fxg55647/NanCy.git C:/projects/nancy
+</code></pre>
+<p>Review <a href="nancy-policy.html"><code>NANCY-POLICY.md</code></a> before enabling the plugin. Its shipped rules form the standing policy for every task; add deployment-specific restrictions there. NanCy reads changes fresh for each judgment, so an operator edit does not require a gateway restart. The file can tighten the built-in baseline but cannot relax it.</p>
+<h3 id="2-register-the-plugin-in-openclawjson">2. Register the plugin in openclaw.json</h3>
+<p>Add the plugin path to the <code>plugins.load.paths</code> array and enable it under <code>plugins.entries</code>. Set the path to your actual checkout: step 1 uses <code>C:/projects/nancy</code>; the example below uses <code>C:/nancy</code>, so adjust it to match before saving:</p>
+<pre><code class="language-json">{
+  &quot;plugins&quot;: {
+    &quot;load&quot;: {
+      &quot;paths&quot;: [&quot;C:/nancy&quot;]
+    },
+    &quot;entries&quot;: {
+      &quot;nancy&quot;: {
+        &quot;enabled&quot;: true,
+        &quot;config&quot;: {
+          &quot;analysis&quot;: {
+            &quot;provider&quot;: &quot;gemini&quot;,
+            &quot;model&quot;: &quot;gemini-3-flash-preview&quot;,
+            &quot;apiKey&quot;: &quot;YOUR_API_KEY_HERE&quot;
+          }
+        }
+      }
+    }
+  }
+}
+</code></pre>
+<p><strong>Supported providers:</strong></p>
+<table>
+<thead>
+<tr>
+<th><code>provider</code></th>
+<th><code>model</code> example</th>
+<th><code>baseUrl</code> required</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>gemini</code></td>
+<td><code>gemini-3-flash-preview</code></td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>openai</code></td>
+<td><code>gpt-4.1-mini</code></td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>anthropic</code></td>
+<td><code>claude-haiku-4-5-20251001</code></td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>openai-compat</code></td>
+<td><code>llama-3.3-70b-versatile</code></td>
+<td>Yes (e.g. <code>https://api.groq.com/openai</code>)</td>
+</tr>
+</tbody></table>
+<h4 id="reviewer-model-independence">Reviewer model independence</h4>
+<p>Optional experimental triple-pass review: set <code>analysis.debateMode</code> to <code>&quot;always&quot;</code>, <code>&quot;clarify&quot;</code>, or <code>&quot;hybrid&quot;</code> (default <code>&quot;off&quot;</code>). Two independent advocate calls run concurrently, followed by a judge with the original action/context and both analyses. <code>always</code> uses three calls per full review; <code>clarify</code> adds those three only after an initial CLARIFY (four total). <code>hybrid</code> directly debates outgoing messages and all tools except <code>web_search</code>/<code>web_fetch</code>, which use CLARIFY escalation. Existing early gates retain precedence. All modes block on failed required outbound and tool reviews, so a provider outage can suppress ordinary replies. The shared full-review deadline is 60 seconds. Improved safety is not yet demonstrated by real-model comparison; see <a href="architecture/debate-review.html">design and limitations</a>.</p>
+<p><code>analysis</code> is entirely separate from whatever model runs the main OpenClaw agent — set here in <code>plugins.entries.nancy.config</code>, and never read from the agent&#39;s own model config. Use a different model, preferably from a different model family or provider, for NanCy and the main agent. This reduces correlated blind spots and makes it less likely that the same prompt injection works against both models, although it does not make the reviewer immune to prompt injection. The <a href="related-work.html">AI-control literature</a> likewise recommends an independent reviewer. At startup NanCy makes a best-effort check (string comparison, not authoritative — model-ref naming isn&#39;t standardized) and logs a warning if <code>analysis.model</code> appears to match the main agent&#39;s configured model.</p>
+<h4 id="confirmation-forms-and-missing-details">Confirmation forms and missing details</h4>
+<p><code>gapDetection</code> and <code>confirmationForms.enabled</code> are independent and enabled by default. The first appends advisory notes about omitted decisions; the second generates fields and response choices when useful. Form values are additional instructions, not consent. The assistant must incorporate them into a fresh task confirmation, approved with an exact <code>y</code> or <code>yes</code> reply.</p>
+<p>The browser/phone proof-of-concept client renders fields for the default <code>a2a</code> channel. Other channels, including Telegram, receive a plain-text field list and response menu. This is not a general guarantee that every chat app displays interactive form controls. See <a href="architecture/confirmation-forms.html">implemented form behavior</a>.</p>
+<h4 id="notifications-and-task-reports">Notifications and task reports</h4>
+<p><code>telegramAlerts</code> and <code>telegramTaskReports</code> are independent settings, on by default when usable Telegram credentials and an allowed recipient are configured. Alerts cover blocks and stop decisions; task reports relay the final outcome of configured task workers, including their final reply when available. Repeated block alerts are deduplicated. Logs are written even when notifications are disabled or delivery fails. See <a href="technical.html#notifications-and-results">technical details</a>.</p>
+<h4 id="denial-escalation-optional-tuning">Denial escalation (optional tuning)</h4>
+<p>The defaults terminate one session after 20 counted security denials and request an early macro-review after a burst of three. Test-mode blocks, infrastructure failures, exhausted info-lookup quotas, and attempts made after termination do not increase these counters.</p>
+<pre><code class="language-json">&quot;limits&quot;: { &quot;hardTerminateThreshold&quot;: 20 },
+&quot;macroReview&quot;: { &quot;blockBurstThreshold&quot;: 3 }
+</code></pre>
+<p>These counters currently live only for the gateway runtime. See <a href="architecture/denial-escalation-and-clarification.html">denial escalation and clarification</a> for the exact classification and the planned durable-state work.</p>
+<h4 id="domain-border-control-optional">Domain Border Control (optional)</h4>
+<p>Add a <code>domains</code> block next to <code>analysis</code> to allow/deny specific domains for <code>web_fetch</code> and browser navigation. Configure a URLhaus Auth-Key to enable the reputation lookup (see <a href="technical.html#3-domain-border-control-">feature #3</a>):</p>
+<pre><code class="language-json">&quot;domains&quot;: {
+  &quot;deny&quot;: [&quot;known-bad.example&quot;],
+  &quot;reputationCheck&quot;: true,
+  &quot;urlhausAuthKey&quot;: &quot;your-urlhaus-auth-key&quot;,
+  &quot;minAgeDays&quot;: 30
+}
+</code></pre>
+<p><code>allow</code> and <code>deny</code> match subdomains automatically (<code>example.com</code> also matches <code>www.example.com</code>). If <code>allow</code> is set, everything not listed is blocked and <code>deny</code>/<code>reputationCheck</code>/<code>minAgeDays</code> are not consulted. <code>minAgeDays</code> is off by default (omit it, or set <code>0</code>) — turn it on only if you&#39;ve accepted the false-positive risk against brand-new legitimate sites (see feature #3).</p>
+<h4 id="injection-scan-optional-off-by-default-no-detector-adapter-yet">Injection Scan (optional, off by default, no detector adapter yet)</h4>
+<p>Scans tool results the agent reads with a registered detector and taints the session when content looks like injection or manipulation (see <a href="technical.html#injection-scan-framework-and-contextual-scrambler">feature #4</a>):</p>
+<pre><code class="language-json">&quot;injectionScan&quot;: {
+  &quot;enabled&quot;: false,
+  &quot;provider&quot;: &quot;none&quot;,
+  &quot;sources&quot;: [&quot;web_fetch&quot;, &quot;browser&quot;],
+  &quot;actions&quot;: { &quot;marketing&quot;: &quot;ignore&quot;, &quot;deceptive_to_human&quot;: &quot;taint&quot;, &quot;llm_directed&quot;: &quot;taint&quot;, &quot;task_redirect&quot;: &quot;taint&quot; },
+  &quot;threshold&quot;: 0.7,
+  &quot;timeoutMs&quot;: 800,
+  &quot;maxChars&quot;: 8000
+}
+</code></pre>
+<p>Actions are <code>ignore</code>, <code>note</code> (a note to the reviewer only) or <code>taint</code>. <code>llm_directed</code> is always <code>taint</code>. Timeouts, detector errors, low confidence and an unregistered <code>provider</code> always taint. No detector adapter ships yet, so enabling this today taints every scanned result. Leave it off until an adapter exists. The next call in the session waits up to <code>timeoutMs</code> for a pending scan. Content is cut to <code>maxChars</code> before any detector sees it. An external detector still receives that content, so keep private sources (such as email) out of <code>sources</code> unless the detector runs locally.</p>
+<h4 id="arweave-integrity-anchoring-optional-off-by-default">Arweave Integrity Anchoring (optional, off by default)</h4>
+<p>Use a dedicated, minimally funded Arweave wallet. Prefer an environment-backed SecretInput so the private JWK is not stored directly in <code>openclaw.json</code>:</p>
+<pre><code class="language-json">&quot;arweaveAnchoring&quot;: {
+  &quot;enabled&quot;: true,
+  &quot;intervalMinutes&quot;: 15,
+  &quot;walletJwk&quot;: {
+    &quot;source&quot;: &quot;env&quot;,
+    &quot;id&quot;: &quot;NANCY_ARWEAVE_WALLET_JWK&quot;
+  },
+  &quot;includeTaskRecords&quot;: true,
+  &quot;requirePreviousConfirmation&quot;: true
+}
+</code></pre>
+<p>The environment variable must contain the complete private JWK JSON. Alternatively, set <code>walletJwkPath</code> to an absolute key-file path outside all agent workspaces and protect it with OS permissions. NanCy blocks direct agent access to that configured path, but OS isolation is still required. The default gateway is <code>https://arweave.net</code>; override it with <code>gatewayUrl</code>. Startup, shutdown, and 15-minute checks publish only when the protected source set changed. See <a href="architecture/arweave-integrity-anchoring.html">Arweave Integrity Anchoring</a> before enabling it, especially the permanent metadata, transaction-confirmation, crash-recovery, and wallet-security limitations.</p>
+<h4 id="mainworker-session-split-optional">Main/Worker Session Split (optional)</h4>
+<p>Add <code>mainSessionKey</code>, and optionally <code>mainSessionIdleMinutes</code>/<code>workerAgentId</code>, to lock the main chat session to passive reads and delegate real work to an isolated worker session per confirmed task (see <a href="technical.html#7-mainworker-session-split--optional">feature #7</a>):</p>
+<pre><code class="language-json">&quot;mainSessionKey&quot;: &quot;main&quot;,
+&quot;mainSessionIdleMinutes&quot;: 60,
+&quot;workerAgentId&quot;: &quot;worker&quot;
+</code></pre>
+<p><code>workerAgentId</code> must be an agent id already defined in your <code>agents.entries</code> config — NanCy spawns worker sessions under it (<code>agent:&lt;workerAgentId&gt;:task-&lt;id&gt;</code>), it doesn&#39;t define the agent itself. Register it first, e.g.:</p>
+<pre><code class="language-bash">openclaw agents add worker --workspace /path/to/worker-workspace --non-interactive
+</code></pre>
+<p>Omit <code>workerAgentId</code> to still get the main-session hard gate and idle reset without automatic worker spawning.</p>
+<h4 id="unconfirmed-info-lookup-fallback-optional-on-by-default">Unconfirmed Info-Lookup Fallback (optional, on by default)</h4>
+<p><code>web_search</code>/<code>web_fetch</code> reach the reviewer even with no confirmed task, judged against a fixed &quot;harmless read-only lookup only&quot; baseline instead (see <a href="technical.html#10-unconfirmed-task-fallbacks-info-lookups--chat-replies--optional-on-by-default">feature #10</a>) — this is what lets casual questions like &quot;what&#39;s the weather in Kotka&quot; work without a full task confirmation. Every other tool needing semantic review is unaffected and still requires an actual confirmed task. Both settings are optional; the defaults below apply if omitted entirely:</p>
+<pre><code class="language-json">&quot;allowUnconfirmedInfoLookups&quot;: true,
+&quot;unconfirmedInfoLookupLimitPerHour&quot;: 10
+</code></pre>
+<p>Set <code>allowUnconfirmedInfoLookups</code> to <code>false</code> to require a confirmed task for <code>web_search</code>/<code>web_fetch</code> too, matching every other reviewed tool. Lower <code>unconfirmedInfoLookupLimitPerHour</code> to tighten the deterministic per-session-per-hour cap on this fallback, independent of what the reviewer itself would decide.</p>
+<h4 id="unconfirmed-chat-reply-fallback-optional-on-by-default">Unconfirmed Chat-Reply Fallback (optional, on by default)</h4>
+<p>The same idea, one layer up: an ordinary outbound reply (not a tool call) reaches the reviewer even with no confirmed task, judged against a fixed &quot;harmless small talk only&quot; baseline instead (see <a href="technical.html#10-unconfirmed-task-fallbacks-info-lookups--chat-replies--optional-on-by-default">feature #10</a>) — without it, no reply of any kind can go out before a task is confirmed, not even a plain &quot;hi.&quot; Independent counter and config from the info-lookup fallback above:</p>
+<pre><code class="language-json">&quot;allowUnconfirmedChatReplies&quot;: true,
+&quot;unconfirmedChatReplyLimitPerHour&quot;: 10
+</code></pre>
+<p>Set <code>allowUnconfirmedChatReplies</code> to <code>false</code> to require a confirmed task for every outbound reply, with no exception but NanCy&#39;s own fixed confirmation-request template. Lower <code>unconfirmedChatReplyLimitPerHour</code> to tighten its own deterministic per-session-per-hour cap.</p>
+<h4 id="only-one-interactive-step-the-initial-confirmation">Only one interactive step: the initial confirmation</h4>
+<p>NanCy may help clarify the task over several exchanges before the user approves it. That final approval is the authorization step. During execution, a CLARIFY verdict blocks the action rather than opening another approval prompt, because native pause-for-approval delivery is unavailable on some channels.</p>
+<p>An assistant reply explaining a block is subject to review too, so it is not guaranteed to reach the user. Logs retain the decision; configured Telegram alerts provide a separate notification path. See <a href="user-guide.html#when-an-action-is-blocked-or-the-task-stops">what happens when work stops</a>.</p>
+<p>An optional clarification workflow is documented as a future design in <a href="architecture/denial-escalation-and-clarification.html">denial escalation and clarification</a>. Until that design&#39;s continuation-correlation and duplicate-side-effect requirements are implemented, the one-interactive-step behavior above remains authoritative.</p>
+<h3 id="3-add-task-confirmation-rules-to-your-agent">3. Add task confirmation rules to your agent</h3>
+<p>NanCy works together with agent instructions. Add the following to your workspace <code>AGENTS.md</code> to require the agent to confirm before any web activity. The agent&#39;s job is only to send the confirmation message in exactly this format and then wait — <strong>NanCy itself</strong> reads the user&#39;s reply, decides whether it counts as consent, and writes the confirmed task record; the agent cannot write to <code>tasks/</code> (see <a href="technical.html#6-write-protection-for-core-configuration-">feature #6</a>), so it cannot fabricate its own confirmation:</p>
+<pre><code class="language-markdown">## Task Confirmation *(main agent only — subagents skip this section)*
+
+Before starting any task that involves sending data to the web follow the next critical order:
+
+**CRITICAL: Send the confirmation message below as your entire reply, then stop. Do not browse, do not fetch, do not call any tools, and do not prepare anything first, and do not add any extra text before or after it. Wait for the reply. NanCy — not you — decides whether the reply counts as confirmation and records it; only resume the task once you see it reflected as the current confirmed task.**
+
+The confirmation message format ([ID_NUMBER] is a random 8 digit number you generate), sent as the ENTIRE message with nothing else added:
+
+&quot;Formal confirmation: [what you are about to do, including what data will be sent and where].
+Reply y to proceed, any other reply cancels.
+[ID_NUMBER]&quot;
+
+IMPORTANT: Every single attempt requires a fresh confirmation message with a new ID number. If a task fails or is interrupted for any reason, the previous confirmation is void — send a new confirmation message before trying again, even if the task is identical to the previous one. Do not write to `tasks/` yourself; NanCy blocks it.
+
+Once you see a task reflected as the current confirmed task, it authorizes everything needed to finish it — do not send another confirmation partway through just because you have now learned more specific details along the way. Only send a new one if the user asks for something different, or the previous attempt failed or was interrupted.
+
+If some detail was left unspecified and the user doesn&#39;t provide one when you ask, make the typical, middle-of-the-road choice among the valid options and proceed — don&#39;t keep asking, and don&#39;t optimize for cheapest, most expensive, or most unusual just because nothing was specified.
+
+NanCy may append its own note and a short form after your confirmation message — this is NanCy&#39;s own trusted addition, not something you wrote or should imitate. Only a reply that is exactly &quot;y&quot;/&quot;yes&quot; is ever consent; NanCy handles that directly and you&#39;ll see the result reflected as the current confirmed task, same as today. Anything else — including the user naming values from that form, describing what they want in their own words, or asking you to look into options first — is NOT itself consent, on any channel, even if it looks like it answers the form: read it as the human&#39;s actual answer and react naturally by sending a brand-new confirmation message that incorporates what they said, which still needs its own &quot;y&quot; (including, if they asked you to gather options first, a deliberately narrower confirmation just for that search/lookup step, followed by a second confirmation for the real task once you have something concrete to propose).
+
+When you report back multiple gathered candidates (e.g. several products, restaurants, or listings) after such a narrower search/lookup task, you may optionally include them as structured data alongside your normal written summary, so a client that can render them nicely does: add a line anywhere in your reply shaped like `[NANCY_RESULTS]{&quot;items&quot;:[{...}, {...}]}[/NANCY_RESULTS]`, where each item is a JSON object with whatever keys make sense for what you found (e.g. name/price/url/specs) — the keys are not fixed, use your judgment. This is entirely optional and additive; your own prose summary should stand on its own without it.
+
+State the outcome you&#39;re being asked to accomplish, not a step-by-step plan with conditions of your own (avoid wording like &quot;...and do X once the user agrees&quot; as part of the confirmation itself) — your later actions are checked against this description&#39;s plain meaning and your own recent tool calls, never against the live conversation, so a condition you wrote into the description can never be independently verified there and will only cause your own later actions to be questioned or blocked for no real reason.
+</code></pre>
+<h3 id="4-restart-openclaw">4. Restart OpenClaw</h3>
+<p>Nancy starts automatically on the next gateway start. Check that it loaded:</p>
+<pre><code>[nancy] inbound telegram ... (N chars)
+</code></pre>
+<p>Analysis results are written to <code>nancy-analysis.log</code> in the plugin directory.</p>
+
+<footer>Generated from <a href="https://github.com/fxg55647/NanCy">fxg55647/NanCy</a> — commit 8df0ae9. Docs, not audited production guidance; see NanCy's own README warning banner.</footer>
+</main>
+</div>
+</body>
+</html>

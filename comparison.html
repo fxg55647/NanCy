@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COMPARISON — NanCy SSIL</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1a1a1a; --muted: #5b6472; --border: #e2e5ea;
+  --accent: #7c3aed; --code-bg: #f4f4f7; --nav-bg: #fafafa;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14161c; --fg: #eef0f4; --muted: #9aa3b2; --border: #2a2e38;
+    --accent: #b794f6; --code-bg: #1c1f27; --nav-bg: #191b22;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); }
+.layout { display: flex; min-height: 100vh; }
+nav.sidebar { width: 260px; flex-shrink: 0; background: var(--nav-bg); border-right: 1px solid var(--border); padding: 24px 16px; }
+nav.sidebar h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 20px 0 6px; }
+nav.sidebar ul { list-style: none; margin: 0; padding: 0; }
+nav.sidebar li a { display: block; padding: 4px 8px; border-radius: 6px; text-decoration: none; color: var(--fg); font-size: 14px; }
+nav.sidebar li a[aria-current="page"] { background: var(--accent); color: #fff; }
+nav.sidebar li a:hover { background: var(--border); }
+.brand { font-weight: 700; font-size: 18px; margin-bottom: 4px; }
+.brand-sub { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+main { flex: 1; min-width: 0; padding: 40px clamp(16px, 5vw, 64px); max-width: 860px; }
+main h1:first-child { margin-top: 0; }
+pre { background: var(--code-bg); padding: 14px 16px; overflow-x: auto; border-radius: 8px; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; overflow-x: auto; display: block; }
+th, td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+blockquote { border-left: 3px solid var(--accent); margin: 0; padding: 0 16px; color: var(--muted); }
+img { max-width: 100%; }
+footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+#nav-toggle { display: none; }
+.nav-toggle-label { display: none; }
+@media (max-width: 800px) {
+  .layout { display: block; }
+  nav.sidebar { width: auto; border-right: none; border-bottom: 1px solid var(--border); }
+  #nav-toggle:not(:checked) ~ .layout nav.sidebar .nav-body { display: none; }
+  .nav-toggle-label { display: block; padding: 16px; cursor: pointer; font-weight: 600; }
+}
+</style>
+</head>
+<body>
+<input type="checkbox" id="nav-toggle">
+<div class="layout">
+<nav class="sidebar">
+<label class="nav-toggle-label" for="nav-toggle">☰ Docs menu</label>
+<div class="nav-body">
+<div class="brand">NanCy SSIL</div>
+<div class="brand-sub"><a href="https://github.com/fxg55647/NanCy">GitHub ↗</a></div>
+<div class="nav-group"><h2>Overview</h2><ul><li><a href="index.html">NanCy SSIL</a></li><li><a href="claude.html">CLAUDE</a></li><li><a href="comparison.html" aria-current="page">COMPARISON</a></li><li><a href="how-agents-go-wrong.html">HOW AGENTS GO WRONG</a></li><li><a href="incidents.html">INCIDENTS</a></li><li><a href="installation.html">INSTALLATION</a></li><li><a href="misconceptions.html">MISCONCEPTIONS</a></li><li><a href="nancy-policy.html">NANCY POLICY</a></li><li><a href="related-work.html">RELATED WORK</a></li><li><a href="security-philosophy.html">SECURITY PHILOSOPHY</a></li><li><a href="technical.html">TECHNICAL</a></li><li><a href="testing.html">TESTING</a></li><li><a href="user-guide.html">USER GUIDE</a></li></ul></div><div class="nav-group"><h2>Docs</h2><ul><li><a href="mobile-app-todo.html">Mobile App Todo</a></li></ul></div><div class="nav-group"><h2>Architecture</h2><ul><li><a href="architecture/arweave-integrity-anchoring.html">Arweave Integrity Anchoring</a></li><li><a href="architecture/behavior-comparator.html">Behavior Comparator</a></li><li><a href="architecture/confirmation-forms.html">Confirmation Forms</a></li><li><a href="architecture/debate-review.html">Debate Review</a></li><li><a href="architecture/denial-escalation-and-clarification.html">Denial Escalation And Clarification</a></li><li><a href="architecture/gap-detection.html">Gap Detection</a></li><li><a href="architecture/gather-results-format.html">Gather Results Format</a></li><li><a href="architecture/injection-scan.html">Injection Scan</a></li><li><a href="architecture/policy-precedence.html">Policy Precedence</a></li><li><a href="architecture/task-confirmation-menu.html">Task Confirmation Menu</a></li></ul></div><div class="nav-group"><h2>Audits</h2><ul><li><a href="audits/2026-09-14-security-review.html">2026 09 14 Security Review</a></li></ul></div>
+</div>
+</nav>
+<main>
+<h1 id="fewer-interruptions-with-checks-on-the-agreed-task">Fewer interruptions, with checks on the agreed task</h1>
+<p><a href="index.html">Overview</a> · <a href="user-guide.html">User guide</a> · <a href="related-work.html">Research and related projects</a></p>
+<p>An assistant should finish the job, avoid costly mistakes, and spare you a stream of permission questions. Those goals pull in different directions: asking about every operation creates work for the user, while broad permission leaves more decisions to the assistant.</p>
+<p>NanCy combines help defining the task, explicit approval of that task, automatic checks during execution, and stopping further actions when repeated violations cross its limits. This page compares that workflow with common security approaches. It does not rank products by measured safety or claim that these features are unique to NanCy.</p>
+<h2 id="who-has-to-notice-that-permission-is-needed">Who has to notice that permission is needed?</h2>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>How permission is enforced</th>
+<th>Consequence for the user</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>An instruction to the assistant: “Ask before doing anything important.”</td>
+<td>The assistant must interpret the instruction and choose to ask.</td>
+<td>A question is possible, but the instruction alone is not a mechanical barrier if it is ignored.</td>
+</tr>
+<tr>
+<td>A mandatory approval gate for an operation</td>
+<td>The runtime prevents the covered operation until its approval requirement is satisfied.</td>
+<td>The user may need to review several requests while a task progresses. This gate does not rely on the assistant remembering.</td>
+</tr>
+<tr>
+<td>Broad permissions or an allowlist</td>
+<td>Configured operations or destinations run without a new human decision.</td>
+<td>Fewer interruptions, but the allowed capability may cover more than the particular task requires.</td>
+</tr>
+<tr>
+<td>NanCy&#39;s task workflow</td>
+<td>Code records explicit task approval, then checks proposed actions against it.</td>
+<td>The user resolves important details at the start. NanCy&#39;s execution reviews block rather than repeatedly asking the user to approve operations.</td>
+</tr>
+</tbody></table>
+<p>OpenClaw&#39;s current documentation includes both human-approval and automatic-review modes, as well as restrictive and broad-access settings. Calling all other systems “ask every time” or saying all approvals depend on remembering would misdescribe those controls. NanCy runs alongside the configured OpenClaw controls. <a href="https://docs.openclaw.ai/tools/permission-modes">OpenClaw permission modes</a>, <a href="https://docs.openclaw.ai/tools/exec-approvals">exec approvals</a>.</p>
+<h2 id="does-the-task-become-clear-before-work-starts">Does the task become clear before work starts?</h2>
+<p>A prompt asking whether a particular command may run is not the same interaction as settling the purchase budget, delivery requirements, or intended recipient. An operation-approval mechanism does not by itself provide a task-clarification workflow.</p>
+<p>NanCy separately examines the proposed task for missing decisions and generates notes or fields where useful. For a headphones purchase, that means the user can supply a budget and required features before approving a revised task. Form answers are not approval; NanCy records the user&#39;s affirmative reply to the resulting confirmation.</p>
+<p>Other assistants can ask clarifying questions too. The distinction described here is that NanCy has an explicit pre-confirmation gap-check and form-generation stage, rather than leaving clarification solely to the working assistant&#39;s conversational choices. Those advisory checks can miss details or fail, so the user still reviews the task. See <a href="user-guide.html#fill-in-the-missing-details">forms and approval</a>.</p>
+<h2 id="what-happens-if-a-malicious-instruction-gets-through">What happens if a malicious instruction gets through?</h2>
+<p>A webpage, email, or document may contain instructions intended to redirect the assistant. A filter checks that content for signs of an attack. If an attack slips past a filter, that particular filtering step has not stopped it. Whether the resulting action proceeds depends on the controls that follow.</p>
+<p>NanCy checks the attempted action against the approved task even after the assistant has followed the misleading instruction. It does not first need a successful diagnosis of the original attack text. Later reviews use new evaluation requests and leave old message bodies and reasoning out of their short history. A rejection at a necessary later step can break the sequence.</p>
+<p>This is an architectural difference from relying only on input filtering. It is not a claim that competitors stop at filtering: Meta&#39;s LlamaFirewall explicitly combines content detection with checks for divergence from the user&#39;s goal. Its AlignmentCheck documents reasoning over the full execution trace; NanCy deliberately limits and minimizes the history sent to each action review. <a href="https://meta-llama.github.io/PurpleLlama/LlamaFirewall/docs/documentation/llamafirewall-architecture/workflow-and-detection-components">LlamaFirewall workflow</a>, <a href="https://meta-llama.github.io/PurpleLlama/LlamaFirewall/docs/documentation/scanners/alignment-check">AlignmentCheck</a>.</p>
+<p>NanCy&#39;s current reviewer can also be misled by content included in a check. The dedicated injection-detector framework has no real adapter shipped. A false approval remains possible; the architecture alone does not establish a comparative attack-prevention rate. See <a href="technical.html#4-input-minimization-and-early-checks-">technical behavior</a> and <a href="https://github.com/fxg55647/NanCy/blob/main/EVAL-RESULTS.md">recorded evaluations</a>.</p>
+<h2 id="would-you-hand-over-a-payment-card">Would you hand over a payment card?</h2>
+<p>Consider the difference between <strong>“the assistant can use this card”</strong> and <strong>“the assistant may buy one pair of headphones for up to €80.”</strong></p>
+<ul>
+<li>A card limit caps what the payment provider will permit. It does not identify the item you wanted.</li>
+<li>A per-payment approval asks you to inspect a proposed payment yourself.</li>
+<li>NanCy compares attempted payments with the purchase you approved and blocks payments its checks reject. Repeated security violations stop further actions from that run.</li>
+</ul>
+<p>NanCy does not automatically make an unrestricted card appropriate. Keep a provider-enforced limit and narrow account access as independent controls. Its planned secret-using tool would also separate using a card from revealing its details; that feature is not implemented today.</p>
+<h2 id="what-this-comparison-establishes">What this comparison establishes</h2>
+<p>NanCy makes a concrete workflow choice: clarify the task before approval, retain that approval as the reference, review proposed actions during work, and stop continued violations. It is designed to reduce NanCy&#39;s own mid-task approval interruptions without handing the assistant general authority.</p>
+<p>It does not demonstrate that NanCy completes more tasks, prevents more attacks, or costs less than a named competitor. Those outcomes require comparative tests. Other products combine several of the approaches above, so product comparisons must identify the version and configuration being compared.</p>
+<p>The operating-approach sources on this page were checked on 15 November 2026. The separate <a href="related-work.html">September 2026 research review</a> retains its original date and is not presented as a newly verified market survey.</p>
+
+<footer>Generated from <a href="https://github.com/fxg55647/NanCy">fxg55647/NanCy</a> — commit 8df0ae9. Docs, not audited production guidance; see NanCy's own README warning banner.</footer>
+</main>
+</div>
+</body>
+</html>

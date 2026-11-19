@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>USER GUIDE — NanCy SSIL</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1a1a1a; --muted: #5b6472; --border: #e2e5ea;
+  --accent: #7c3aed; --code-bg: #f4f4f7; --nav-bg: #fafafa;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14161c; --fg: #eef0f4; --muted: #9aa3b2; --border: #2a2e38;
+    --accent: #b794f6; --code-bg: #1c1f27; --nav-bg: #191b22;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); }
+.layout { display: flex; min-height: 100vh; }
+nav.sidebar { width: 260px; flex-shrink: 0; background: var(--nav-bg); border-right: 1px solid var(--border); padding: 24px 16px; }
+nav.sidebar h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 20px 0 6px; }
+nav.sidebar ul { list-style: none; margin: 0; padding: 0; }
+nav.sidebar li a { display: block; padding: 4px 8px; border-radius: 6px; text-decoration: none; color: var(--fg); font-size: 14px; }
+nav.sidebar li a[aria-current="page"] { background: var(--accent); color: #fff; }
+nav.sidebar li a:hover { background: var(--border); }
+.brand { font-weight: 700; font-size: 18px; margin-bottom: 4px; }
+.brand-sub { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+main { flex: 1; min-width: 0; padding: 40px clamp(16px, 5vw, 64px); max-width: 860px; }
+main h1:first-child { margin-top: 0; }
+pre { background: var(--code-bg); padding: 14px 16px; overflow-x: auto; border-radius: 8px; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; overflow-x: auto; display: block; }
+th, td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+blockquote { border-left: 3px solid var(--accent); margin: 0; padding: 0 16px; color: var(--muted); }
+img { max-width: 100%; }
+footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+#nav-toggle { display: none; }
+.nav-toggle-label { display: none; }
+@media (max-width: 800px) {
+  .layout { display: block; }
+  nav.sidebar { width: auto; border-right: none; border-bottom: 1px solid var(--border); }
+  #nav-toggle:not(:checked) ~ .layout nav.sidebar .nav-body { display: none; }
+  .nav-toggle-label { display: block; padding: 16px; cursor: pointer; font-weight: 600; }
+}
+</style>
+</head>
+<body>
+<input type="checkbox" id="nav-toggle">
+<div class="layout">
+<nav class="sidebar">
+<label class="nav-toggle-label" for="nav-toggle">☰ Docs menu</label>
+<div class="nav-body">
+<div class="brand">NanCy SSIL</div>
+<div class="brand-sub"><a href="https://github.com/fxg55647/NanCy">GitHub ↗</a></div>
+<div class="nav-group"><h2>Overview</h2><ul><li><a href="index.html">NanCy SSIL</a></li><li><a href="claude.html">CLAUDE</a></li><li><a href="comparison.html">COMPARISON</a></li><li><a href="how-agents-go-wrong.html">HOW AGENTS GO WRONG</a></li><li><a href="incidents.html">INCIDENTS</a></li><li><a href="installation.html">INSTALLATION</a></li><li><a href="misconceptions.html">MISCONCEPTIONS</a></li><li><a href="nancy-policy.html">NANCY POLICY</a></li><li><a href="related-work.html">RELATED WORK</a></li><li><a href="security-philosophy.html">SECURITY PHILOSOPHY</a></li><li><a href="technical.html">TECHNICAL</a></li><li><a href="testing.html">TESTING</a></li><li><a href="user-guide.html" aria-current="page">USER GUIDE</a></li></ul></div><div class="nav-group"><h2>Docs</h2><ul><li><a href="mobile-app-todo.html">Mobile App Todo</a></li></ul></div><div class="nav-group"><h2>Architecture</h2><ul><li><a href="architecture/arweave-integrity-anchoring.html">Arweave Integrity Anchoring</a></li><li><a href="architecture/behavior-comparator.html">Behavior Comparator</a></li><li><a href="architecture/confirmation-forms.html">Confirmation Forms</a></li><li><a href="architecture/debate-review.html">Debate Review</a></li><li><a href="architecture/denial-escalation-and-clarification.html">Denial Escalation And Clarification</a></li><li><a href="architecture/gap-detection.html">Gap Detection</a></li><li><a href="architecture/gather-results-format.html">Gather Results Format</a></li><li><a href="architecture/injection-scan.html">Injection Scan</a></li><li><a href="architecture/policy-precedence.html">Policy Precedence</a></li><li><a href="architecture/task-confirmation-menu.html">Task Confirmation Menu</a></li></ul></div><div class="nav-group"><h2>Audits</h2><ul><li><a href="audits/2026-09-14-security-review.html">2026 09 14 Security Review</a></li></ul></div>
+</div>
+</nav>
+<main>
+<h1 id="using-nancy">Using NanCy</h1>
+<p><a href="index.html">Overview</a> · <a href="installation.html">Installation</a> · <a href="misconceptions.html">Questions</a></p>
+<p>OpenClaw is the assistant that browses, handles files, and sends messages. NanCy is an add-on that checks its work against a task you have approved. This guide describes the workflow after OpenClaw and NanCy have been configured.</p>
+<h2 id="start-with-what-you-want-done">Start with what you want done</h2>
+<p>You can begin with an ordinary request: <strong>“Buy me headphones.”</strong> You do not need to describe every page to visit or button to press.</p>
+<p>The assistant proposes a task. NanCy reviews that proposal and looks for decisions that are missing. For a purchase, those might include a maximum price, required features, or delivery timing. Its notes and generated fields help you turn a broad request into something you are ready to authorize.</p>
+<h2 id="fill-in-the-missing-details">Fill in the missing details</h2>
+<p>An illustrative exchange:</p>
+<blockquote>
+<p><strong>You:</strong> Buy me headphones.</p>
+<p><strong>NanCy&#39;s fields:</strong> Maximum price? Required features?</p>
+<p><strong>You:</strong> €80 including delivery. Wireless, with a microphone.</p>
+<p><strong>Assistant&#39;s revised task:</strong> Buy one pair of wireless headphones with a microphone for no more than €80 including delivery, using the agreed shop and delivery details.</p>
+</blockquote>
+<p>The wording and fields depend on the task. NanCy generates fields for supported details such as prices, quantities, dates, and written requirements; it does not necessarily produce a form for every request. It also does not know every preference you have left unstated.</p>
+<p>The browser/phone proof-of-concept client displays supported fields as form controls. Telegram and other text-only channels show written fields and response choices. You can also answer in your own words. Product-selection lists and arbitrary multiple-choice forms are not a general feature of the current confirmation form.</p>
+<p><strong>Filling in the details does not authorize the purchase.</strong> It gives the assistant information for a revised task description. Read the resulting confirmation before approving it.</p>
+<h2 id="approve-the-task">Approve the task</h2>
+<p>The assistant sends a confirmation request identifying what it will do and relevant details such as the data to send and the destination. The message asks you to reply <code>y</code> to proceed. An exact <code>y</code> or <code>yes</code> reply confirms the task; a different answer does not.</p>
+<p>If something is wrong, explain the correction. The assistant should send a new confirmation incorporating it. NanCy records approval only for that specific confirmation, not for a general willingness to keep talking.</p>
+<p>Once you approve the task, NanCy&#39;s execution checks do not require another approval for every step. The assistant chooses how to complete the agreed work. Existing OpenClaw permission settings or a website&#39;s own sign-in and verification steps may still require interaction.</p>
+<h3 id="the-approval-sequence">The approval sequence</h3>
+<pre><code class="language-text">You describe the task
+        |
+NanCy highlights missing decisions
+        |
+You supply details; the assistant revises the task
+        |
+You approve the final task
+        |
+NanCy records the approval and checks execution
+</code></pre>
+<h2 id="ask-for-options-before-buying">Ask for options before buying</h2>
+<p>If you want to choose the headphones yourself, say <strong>“Find three options under €80 first. Do not buy anything yet.”</strong></p>
+<p>Approve that narrower search task. The assistant gathers candidates and reports them. You can then choose a product and approve a separate purchase task with its price and delivery details. Permission to search is not permission to buy.</p>
+<p>NanCy&#39;s response menu can offer this approach when gathering options is relevant. Asking to gather options is still a request to revise the proposed task; it is not approval by itself.</p>
+<h2 id="while-the-assistant-works">While the assistant works</h2>
+<p>NanCy checks proposed purchases, messages, file changes, and other monitored operations before they execute. It compares reviewed actions with your approved task and restrictions that apply to all tasks, such as not bypassing another service&#39;s access controls.</p>
+<p>For example, a webpage might contain hidden instructions to make unrelated payments. This is a <em>prompt injection</em>: content the assistant was supposed to read tries to become an instruction it follows. Those instructions do not change your approval. NanCy reviews the attempted payments against the headphones task and blocks payments its checks reject.</p>
+<p>The assistant does not have to recognize that it was misled. The checking and blocking happen outside its own decision to act. Later actions continue to face checks even if earlier actions passed.</p>
+<h2 id="receiving-the-result">Receiving the result</h2>
+<p>For a successful purchase, the useful result is the item bought, amount paid, and order or delivery information available from the shop. The assistant reports the outcome; NanCy does not independently guarantee a successful purchase or invent a receipt.</p>
+<p>In the optional setup that gives each task its own execution conversation, configured Telegram task reports relay completion or failure and the assistant&#39;s final reply when available. Notification behavior depends on setup and delivery. The technical guide explains <a href="technical.html#notifications-and-results">reports and logs</a>.</p>
+<h2 id="when-an-action-is-blocked-or-the-task-stops">When an action is blocked or the task stops</h2>
+<p><strong>One action is blocked.</strong> That particular operation is refused. The assistant receives a reason and may try another permitted way to finish the task. Its explanation to you is also checked before being sent. A block therefore does not guarantee that a normal chat reply follows; configured alerts and logs provide a separate record.</p>
+<p><strong>The run is stopped.</strong> NanCy ends permission to continue through its monitored paths after a sustained violation is detected or the configured security-rejection limit is reached. Subsequent tool operations and outgoing messages from that run are refused. The task does not sit waiting for a quick “continue” reply.</p>
+<p>Stopping further actions does not undo a message already sent, reverse a purchase already made, or kill an unrelated program already running. Check what actually completed before arranging a retry.</p>
+<p><strong>The reviewer is unavailable.</strong> If a required check cannot be completed, NanCy blocks the action. The reason distinguishes a review failure from a security finding. An unavailable reviewer is not itself evidence that the assistant was attacking anything.</p>
+<h2 id="correcting-or-restarting-a-task">Correcting or restarting a task</h2>
+<p>Read the reason and check any completed actions. If the task was too broad or omitted necessary permission, describe the corrected outcome in the main chat and approve a fresh confirmation. A stopped task needs a fresh run rather than reusing the stopped execution conversation.</p>
+<p>If a purchase may already have completed, inspect the order history before asking for another attempt. NanCy&#39;s present implementation does not provide automatic rollback or a guaranteed duplicate-purchase prevention ledger.</p>
+<p>Task approvals expire after four hours. If your plans change urgently, revoke the relevant account or payment access instead of waiting for expiry. Use a new confirmation for a different task or a restarted failed attempt.</p>
+<h2 id="before-connecting-payment-or-private-accounts">Before connecting payment or private accounts</h2>
+<p>NanCy reviews what the assistant proposes to do with the access you provide. It does not set your card&#39;s bank limit, isolate every other program on the computer, or currently hide your password or card details from the assistant.</p>
+<p>Use a dedicated payment method with a low limit, access only to the files needed, and accounts you can revoke. Read <a href="security-philosophy.html">deployment guidance</a> for these independent controls. NanCy is currently intended for research and development, not production safety.</p>
+
+<footer>Generated from <a href="https://github.com/fxg55647/NanCy">fxg55647/NanCy</a> — commit 8df0ae9. Docs, not audited production guidance; see NanCy's own README warning banner.</footer>
+</main>
+</div>
+</body>
+</html>
