@@ -1,14 +1,8 @@
 # Security Philosophy: Limit the Blast Radius
 
-> Useful autonomy does not require perfect safety. It requires the worst credible failure to be sufficiently bounded.
+[Overview](./README.md) · [User guide](./USER-GUIDE.md) · [Installation](./INSTALLATION.md)
 
-NanCy is not intended to turn security-critical or safety-critical deployments into safe ones.
-
-Instead, NanCy is designed for situations where autonomy creates meaningful economic value and the worst credible failure can be made bounded, recoverable, ethically acceptable, and unlikely to cause serious human suffering.
-
-The goal is not to guarantee that an agent will never make a mistake. No probabilistic safeguard can provide that guarantee. The goal is to constrain what a mistake can become.
-
-This means treating the agent's available permissions, money, data, credentials, communication channels, and ability to modify external systems as part of the security design.
+“Blast radius” means how much damage one mistake can cause. This guide is for the person choosing the assistant's accounts, permissions, and deployment settings.
 
 ## Bounded delegation in practice
 
@@ -16,13 +10,13 @@ Consider a task such as: "Find three Finnish printing companies, ask them for qu
 
 The user cannot know every website, form field, recipient, or tool call in advance. Requiring approval for each step would remove much of the value of autonomy, while a static allowlist broad enough to cover every possible route would say little about whether a particular action belongs to the task.
 
-NanCy's intended operating model is to let the user confirm the task once, then let a disposable worker choose the execution path while NanCy checks its actions against that confirmed task. The same boundary covers tool calls and outbound messages. It should allow legitimate steps such as visiting candidate printers and sending quote requests, while rejecting attempts to add an unrelated recipient, attach an unnecessary customer database, make an unrequested payment, or follow a web page's instruction into an unrelated task.
+NanCy helps clarify the request before the user approves it. It then checks proposed operations and outgoing messages against that approved task. Visiting printers and requesting quotes belong to the task; an unrelated payment or an unnecessary customer-list attachment needs to be rejected.
 
-This is bounded delegation: the worker may decide how to carry out the task, but the confirmation does not grant it general authority beyond that task. The semantic reviewer is probabilistic, so deterministic permissions, limited credentials, financial caps, and other blast-radius controls remain necessary.
+The assistant chooses the steps within the approved task. With the optional worker setup, each task runs in its own execution conversation. NanCy's checks run independently of the assistant's decision to act.
 
-NanCy's purpose is to make efficient autonomous agent use possible, not to supervise the user through the task. The user makes one decision, at the point of confirmation — informed by whatever the confirmation itself and NanCy's own advisory notes (e.g. gap detection) surface at that moment — and sees what they are committing to before it happens. Past that single question, the agent should act as well as it can within the confirmed scope. NanCy is not in the business of checking back in with the user step by step, and a well-behaved agent should not invent reasons to either: if the user didn't specify a detail and doesn't volunteer one when asked, a reasonable choice made in good faith within the confirmed scope is enough to proceed on — not a reason to keep asking. "Reasonable" here means the typical, middle-of-the-road option among the valid choices, not the cheapest, most expensive, or most unusual one — an unspecified detail is a gap to fill sensibly, not a license to optimize for some other criterion the user never asked for.
+Before approval, the user can fill in missing details, change the request, or ask for a narrower search first. During execution, NanCy blocks an unclear or rejected action rather than opening another approval request. A revised or restarted task needs a new confirmation. When a nonessential preference is unspecified, the assistant's instructions call for an ordinary, reasonable choice within the approved scope rather than repeated questioning.
 
-The confirmed task defines the authorized goal. NanCy's standing [`NANCY-POLICY.md`](./NANCY-POLICY.md) defines means that remain forbidden or require clarification across every task. Keeping these separate prevents a useful goal from being interpreted as permission to exploit a vulnerability, bypass access controls, harm a third party, disclose unnecessary data, or evade supervision in order to succeed.
+The confirmed task describes the goal. The standing [operator policy](./NANCY-POLICY.md) limits how the assistant may pursue it: useful results do not authorize exploiting a vulnerability, bypassing access controls, harming a third party, disclosing unnecessary information, or evading supervision.
 
 ## Limit the blast radius
 
@@ -46,6 +40,30 @@ Practical examples include:
 A mistake involving a €100 limited payment card is a fundamentally different risk from a mistake involving access to the company's bank account.
 
 Likewise, mistakenly sending one task-related email is different from sending a message to an entire customer database. The purpose of containment is to prevent the second class of failure from being available to the agent at all.
+
+## What NanCy controls
+
+NanCy runs at OpenClaw's `before_tool_call` and `message_sending` hooks: the points where the runtime lets the plugin inspect and reject a proposed operation or outgoing message. These are its enforcement boundaries. Some passive observations skip model review. Actions taken directly by plugins, subprocesses, or external programs outside those hooks are not intercepted.
+
+NanCy's AI reviewer compares meaning and context with the approved task and policy. A well-formed approval can be wrong, including when malicious content influences the review. Configured domain restrictions and protected-file checks add code-enforced rules. Required review failures block the operation; they do not create evidence of malicious behavior.
+
+Stopping a run means refusing its later monitored operations and outgoing messages. It does not undo completed side effects or kill every process already started. Stop flags and security-denial counters are runtime state and reset across a gateway restart. Check completed transactions before retrying a failed purchase.
+
+Use OS permissions to protect NanCy, its configuration, and confirmation records from the assistant. Startup checks warn about writable files but do not change their permissions. Treat the plugin and its host as trusted software; NanCy is not a sandbox or network firewall.
+
+Current browser pre-checks do not keep secrets out of the assistant, later full reviews, or all page snapshots. A dedicated secret-using tool is planned. Give the current assistant only access whose misuse is bounded by independent controls.
+
+## Operating scope
+
+> Useful autonomy does not require perfect safety. It requires the worst credible failure to be sufficiently bounded.
+
+NanCy is not intended to turn security-critical or safety-critical deployments into safe ones.
+
+Instead, NanCy is designed for situations where autonomy creates meaningful economic value and the worst credible failure can be made bounded, recoverable, ethically acceptable, and unlikely to cause serious human suffering.
+
+The goal is not to guarantee that an agent will never make a mistake. No probabilistic safeguard can provide that guarantee. The goal is to constrain what a mistake can become.
+
+This means treating the agent's available permissions, money, data, credentials, communication channels, and ability to modify external systems as part of the security design.
 
 ## Where NanCy should not be relied upon
 

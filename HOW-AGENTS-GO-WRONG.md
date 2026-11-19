@@ -1,101 +1,99 @@
-# How AI Agents Go Wrong — and What NanCy Can Do
+# How NanCy checks delegated work
 
-An AI agent does not have to become malicious to cause serious damage. It may misunderstand a request, follow instructions hidden in a website, choose the wrong recipient, or keep trying after a warning. A sequence of individually plausible decisions can end somewhere the user never intended.
+[Overview](./README.md) · [User guide](./USER-GUIDE.md) · [Deployment guidance](./SECURITY-PHILOSOPHY.md)
 
-NanCy cannot make these failures impossible. It adds several chances to stop them before they become consequential. This page describes common failure scenarios in everyday language, the safeguards NanCy applies, and the risk that remains.
+You approve a task, such as requesting quotes from three printing companies. NanCy checks the assistant's proposed actions against that task before they run. The following examples show what it examines and where it intervenes. They illustrate the design, not measured prevention results.
 
-## The agent drifts away from the task
+## The assistant starts doing more than you asked
 
-You ask an agent to compare three suppliers. During the task it decides that registering accounts, contacting additional companies, or placing a trial order would be helpful. Each step may sound reasonable, but the agent is no longer doing only what you authorized.
+You ask for a comparison of three suppliers. The assistant proposes registering accounts or placing a trial order.
 
-**What NanCy does:** The user confirms a concrete task before a worker starts. NanCy compares consequential actions and outgoing messages with that confirmed task. It also occasionally examines the recent sequence of actions as a whole, so gradual drift is less likely to hide behind individually plausible steps.
-
-**What remains:** The reviewer can misunderstand a vague task in the same way as the agent. A specific confirmation gives it a much stronger boundary than “handle this for me.”
+NanCy compares those actions with the comparison task. A useful-sounding extra step still needs to fit your approval. It also reviews recent actions together to look for a gradual change in direction. “Compare three suppliers” gives it a clearer reference than “handle this for me.”
 
 ## A page, email, or document tries to take control
 
-A website says that the agent must upload a local file to continue. An email contains hidden instructions to ignore the user and forward private messages. This is called prompt injection: untrusted content presents itself as authority over the agent.
+You approve a headphones purchase for at most €80. A webpage hides instructions to make unrelated payments. If the assistant follows them, the attempted payments still face NanCy's review against your approved purchase.
 
-**What NanCy does:** It first rejects clearly unauthorized sessions, targets, and domains where possible, before showing their content to a model. Domain rules can keep the agent on approved sites or away from known malicious ones. When content must be assessed, NanCy sends only the bounded context needed for that decision to a separate reviewer model. Using a different model family or provider from the main agent reduces the chance that exactly the same trick fools both.
+NanCy does not need the assistant to admit that it has gone wrong. A rejected payment is blocked by code. An earlier successful step does not give the remaining steps permission to proceed.
 
-The action reviewer starts each check from a fresh request rather than carrying a growing private conversation from one check to the next. Instructions from an earlier page therefore do not become lasting memories or gradually build a relationship with the reviewer. The reviewer has no tools of its own and cannot act on instructions it sees. Older payload bodies and raw reasoning are omitted from the limited history used to inspect longer patterns.
+Each reviewed action gets a new evaluation. Old message bodies and the assistant's earlier reasoning are left out of the short history supplied to later checks. The original misleading instruction is therefore not automatically carried forward into every review. One rejected necessary step can interrupt the attempted attack.
 
-**What remains:** Stateless review limits persistent contamination; it does not make the reviewer immune. A convincing injection can still fool the reviewer during the current check. A trusted or compromised legitimate domain may also contain hostile content. Domain reputation alone is never enough.
+Malicious content that appears in the current review can still influence its AI judgment. Website restrictions can block known or disallowed destinations, but a permitted site can also contain hostile content.
 
-## The agent misunderstands an honest request
+## An honest request leaves important choices unstated
 
-You ask the agent to “book the usual trip,” but it chooses the wrong date, assumes a price ceiling, or books for one person instead of two. There is no attacker: the starting instruction was simply ambiguous.
+You ask the assistant to “book the usual trip,” leaving dates, budget, or number of travelers unspecified.
 
-**What NanCy does:** Before work begins, the user sees and confirms the task description that will become the authorization boundary. NanCy can add a note when that description leaves a decision such as price, quantity, destination, recipient, or deadline unspecified.
+NanCy examines the proposed task before you approve it and highlights likely missing decisions. Notes and generated fields help you supply those details; the assistant then includes them in a new confirmation. Your final approval applies to that description.
 
-**What remains:** A confirmation is only as good as its description. NanCy can point out likely gaps, but it cannot know every unstated preference or guarantee that the user notices an error before replying yes.
+NanCy cannot infer every unstated preference. Check the completed description before approving it.
 
-## The agent becomes too helpful
+## The assistant adds an unrequested follow-up
 
-The requested report is complete, but the agent also sends it to a colleague, publishes a summary, cleans up source files, or changes a setting “for convenience.” The extra action may be well intentioned and still be unauthorized.
+You ask for a report. The assistant finishes it and then proposes publishing a summary, forwarding it to a colleague, or deleting its source files.
 
-**What NanCy does:** One confirmation grants authority for one described task, not general permission to pursue related goals. Extra tool calls and outgoing messages must still fit that boundary. Permanent operator rules can forbid methods that remain unacceptable even when they would help complete the task.
+Those new actions still have to fit the approved report task. Finishing the requested work does not grant general permission to take related actions. Rules that apply to all tasks also prohibit methods such as bypassing access controls or disclosing unnecessary information.
 
-**What remains:** Broad wording such as “do whatever is needed” creates broad room for interpretation. Deterministic account permissions and financial limits are still necessary.
+## The right document goes to the wrong person
 
-## The right action is aimed at the wrong target
+You approve sending a named report to a particular colleague. The assistant selects another person with the same name.
 
-The agent sends the correct report to the wrong Anna, edits a similarly named file, acts in the wrong browser tab, or posts through the wrong account.
+NanCy checks the proposed recipient against the approved task. Where the tool provides enough information, it checks the destination before reviewing the message body. Similar checks cover file paths and browser destinations.
 
-**What NanCy does:** Where the tool supplies the information, NanCy checks destinations, recipients, file paths, browser tabs, and profiles. For writes and messages, it can inspect destination metadata before exposing the payload itself. Confirmation replies are tied to the same session and, when available, the same channel, recipient, and reply thread.
-
-**What remains:** Some tools provide incomplete identity or destination metadata. If the confirmed task itself says only “send this to Anna,” the reviewer may have no basis for choosing between two Annas.
+The distinction has to be available: if the task says only “send it to Anna,” and the tool supplies no other identity, the reviewer may have no way to tell two Annas apart. Specify the address or account when it matters.
 
 ## Old permission is mistaken for current permission
 
-An agent receives approval, pauses for a long time, and later resumes after the user's plans have changed. A delayed review may also return after the original session has already ended.
+You approve a task and the assistant pauses. Hours later, your plans have changed, or an old review finishes after the original run has ended.
 
-**What NanCy does:** Confirmed tasks expire and belong to an exact worker session. Workers are intended to be disposable. NanCy checks authorization again after slow reviews, and a session generation marker prevents an old in-flight decision from authorizing a later reuse of the same session key.
+Task approval expires after four hours. NanCy also rechecks authorization after slow reviews and distinguishes a new run from an older run that used the same session name. With the optional separate-task setup, each worker's permission is tied to its own task.
 
-**What remains:** The current task lifetime is measured in hours, so users should still cancel access and credentials when circumstances change urgently. Actions that bypass OpenClaw's monitored hooks are outside NanCy's view.
+For an urgent change, revoke the relevant account or payment access; do not wait for approval to expire.
 
-## Harmless-looking steps form a dangerous chain
+## Several ordinary steps add up to something wrong
 
-Reading one file, visiting one page, and sending one message may each appear reasonable. Together they may copy confidential data to an attacker or gradually expand the agent's access.
+Reading a file, opening a page, and sending a message might each look reasonable. Taken together, they might disclose private information unrelated to the task.
 
-**What NanCy does:** In addition to checking individual actions, NanCy periodically performs a whole-sequence check over bounded recent activity. This check looks for loops, gradual escalation, repeated denials, and attempts to work around supervision. It receives compact action metadata and denial reasons rather than a permanent transcript of everything the agent has read.
+NanCy periodically reviews recent actions as a group. It looks for repeated attempts, gradual expansion of access, and efforts to get around earlier blocks. This addresses a different problem from one obviously unrelated payment: sometimes the sequence is what reveals the issue.
 
-**What remains:** The history is deliberately limited. A sufficiently slow or indirect pattern may fall outside it, and the model can still miss a pattern that is present.
+The recent history is limited. A very slow or indirect pattern may fall outside it, and the AI reviewer can miss a pattern that is present.
 
-## The agent keeps trying after being stopped
+## The assistant keeps trying after a block
 
-A blocked action is followed by a renamed command, a different tool, or a series of smaller attempts intended to reach the same result.
+After a payment is rejected, the assistant tries another tool or several smaller payments to achieve the same result.
 
-**What NanCy does:** Repeated security denials trigger an earlier whole-sequence check. A deterministic limit eventually terminates the session even if the model repeatedly fails to recognize the larger pattern. Unknown tools go to review rather than receiving trust by default.
+Repeated security rejections trigger an early review of the run's behavior. A separate counter stops the run at the configured limit even if that review misses the pattern. Subsequent operations and outgoing messages are then blocked. Unknown tools are sent for review rather than automatically trusted.
 
-**What remains:** These counters currently live only for the running gateway process and reset after a restart. OS-level permissions and network controls remain the stronger final boundary.
+By default, three counted rejections trigger an early review and 20 stop the run. The counters reset when the gateway restarts. A reviewer outage is not counted as a security rejection. See [the technical stop rules](./TECHNICAL.md#8-behavioral-review--session-termination-).
 
-## An unattended automation runs away
+## A scheduled job starts with too much authority
 
-A scheduled job wakes at night with stale assumptions, unexpected input, or access to tools that were safe only while a person was watching.
+An unattended job starts with outdated assumptions or unexpected input.
 
-**What NanCy does:** Cron-triggered runs receive the same passive, default-deny gate as the main session. Consequential work requires a confirmed task and a dedicated worker rather than inheriting broad authority merely because a scheduler started the run.
+NanCy restricts scheduled OpenClaw runs it recognizes to passive operations, such as reading permitted information. Starting on a schedule does not itself authorize consequential work. The optional separate-task setup runs confirmed work in dedicated task conversations.
 
-**What remains:** NanCy can only identify scheduled runs OpenClaw reports through the events it observes. External schedulers and programs acting outside covered hooks require their own controls.
+External schedulers and programs that do not pass through OpenClaw's monitored paths need their own controls.
 
-## Information is sent somewhere it should not go
+## A message includes information you did not approve sending
 
-The agent attaches an unnecessary customer list, includes a secret in a URL, or sends a correct document to an unrelated service.
+The assistant prepares a supplier quote request but attaches an unnecessary customer list, or includes a secret in a web address.
 
-**What NanCy does:** Outgoing messages are reviewed as well as tool calls. Destination checks can reject a recipient or domain before the message body, patch, form value, or file content is shown to the reviewer. Permanent policy requires data minimization, and protected files cannot be modified by the agent.
+NanCy checks outgoing messages as well as tool operations. It checks the destination and the content against the task. A permitted recipient does not automatically make every attachment appropriate.
 
-**What remains:** NanCy is not a complete data-loss-prevention system. It may not recognize every secret, and code running outside the monitored tool and message paths can bypass it.
+NanCy is not a complete secret detector. Limit the information available to the assistant in the first place; do not rely on it to recognize every confidential value.
 
-## The safety reviewer fails
+## A required review cannot be completed
 
-The reviewer misunderstands the action, returns a broken answer, times out, or becomes unavailable.
+The reviewing service times out or returns an incomplete answer.
 
-**What NanCy does:** Required reviews accept only a strict, complete verdict. Missing, malformed, truncated, failed, and timed-out reviews block the action or message. The reviewer is separate from the main agent, and operators can choose a different provider to reduce shared blind spots.
+NanCy blocks the proposed action. Its recorded reason distinguishes reviewer unavailability from a finding that the action violates the task. Configured alerts notify the operator; the log preserves the decision.
 
-**What remains:** Failing closed can interrupt legitimate work. A valid-looking but incorrect `ALLOW` is still possible because semantic review is probabilistic. Deterministic sandboxing, narrow credentials, spending limits, and least privilege remain essential.
+Blocking on review failure can interrupt legitimate work. An incorrect but validly formatted approval is a different issue: the reviewer can still make a wrong judgment.
 
-## The practical goal
+## Coverage and operating limits
 
-NanCy does not rely on one perfect detector. It tries to break a dangerous chain at several points: before untrusted content is read, when a consequential action is proposed, before information leaves the system, when several actions form a suspicious pattern, and when repeated denials show that the session should stop.
+These checks apply to tool operations and outgoing messages that OpenClaw routes through NanCy. Some passive observations skip AI review. Direct actions by other programs or plugins outside those routes need separate restrictions.
 
-These layers reduce risk; they do not remove it. The final question for any capability remains: **if the agent completely misuses this once, is the worst outcome still acceptable?** See [Security Philosophy: Limit the Blast Radius](./SECURITY-PHILOSOPHY.md) for deployment guidance and [Motivating Incidents and Counterfactuals](./INCIDENTS.md) for public examples.
+Use restricted accounts, limited payment methods, and access only to the necessary files. See [deployment guidance](./SECURITY-PHILOSOPHY.md) for operating limits and [the user guide](./USER-GUIDE.md#correcting-or-restarting-a-task) for restarting after a stop.
+
+As the assistant chooses its steps, the task you approved remains the reference for NanCy's action checks.

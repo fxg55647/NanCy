@@ -1,5 +1,20 @@
 # TODO
 
+## Planned: use credentials without exposing them
+
+Build a dedicated secret-using tool path: OpenClaw requests an operation →
+NanCy checks authorization → the tool uses the secret → the agent receives
+only the result. `sign_in(...)` and `pay_order(...)` are illustrative future
+interfaces, not current APIs. No Secret Broker implementation ships today.
+
+- Never return passwords or card details to model context, logs, or page snapshots.
+- Bind use to the approved service, account, order, and amount as applicable;
+  the executing tool must verify that binding before acting.
+- Use payment tokens through an appropriate payment provider.
+- Implement both secret confidentiality and prevention of unauthorized use.
+  Entering a hidden number into a hostile page's form does not meet this goal.
+
+
 ## Mobiilisovellus — suunnitelma
 
 Katso [Nancy-mobiilisovelluksen TODO](docs/mobile-app-todo.md): kuvat, sanelu,
