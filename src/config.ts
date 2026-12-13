@@ -122,6 +122,8 @@ export interface NancyConfig {
   mainSessionIdleMinutes?: number;
   // Agent id used to spawn an isolated worker session per confirmed task.
   workerAgentId?: string;
+  /** Agents whose callable tools are restricted to the browser. */
+  browserOnlyAgentIds?: string[];
   // Live Telegram push for blocked actions, session termination, and the
   // startup status message. Everything is always fully written to nancy.log
   // / nancy-analysis.log regardless of this setting — it only controls the

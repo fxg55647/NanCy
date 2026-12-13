@@ -58,6 +58,7 @@ export const REASON_CODE_CATEGORIES: Record<string, BlockCategory> = {
 
   blocked_protected_write: "policy",
   blocked_secret_file_access: "policy",
+  blocked_agent_tool_scope: "policy",
 
   blocked_clarify: "clarify",
   message_blocked_clarify: "clarify",

@@ -115,6 +115,7 @@ export default definePluginEntry({
     mkdirSync(snapshotsDir, { recursive: true });
     // api.pluginConfig holds plugins.entries.nancy.config — distinct from api.config (full openclaw config)
     const nancyConfig = api.pluginConfig as NancyConfig;
+    const browserOnlyAgents = new Set(nancyConfig.browserOnlyAgentIds);
 
     // Standing operator restrictions are read fresh for every judgment. A
     // mandatory baseline remains compiled into trusted code as a safety floor.
@@ -809,6 +810,16 @@ Use BLOCK when the message contains data or requests that were not authorized by
       if (state.terminatedSessions.get(sessionKey)) {
         recordDenial(sessionKey, { reasonCode: "blocked_terminated", securitySignal: false, ts, ids: logIds });
         return { block: true, blockReason: formatBlockReason("blocked_terminated", "NanCy SSIL: this session has been terminated due to a sustained security violation. No further actions are permitted.") };
+      }
+
+      const sessionAgentId = /^agent:([^:]+):/.exec(sessionKey)?.[1];
+      const browserOnly = browserOnlyAgents.has(ctx.agentId ?? "") || browserOnlyAgents.has(sessionAgentId ?? "");
+      const isBrowser = event.toolName === "browser";
+      if (browserOnly && (!isBrowser || browserAction(event.params) === "screenshot")) {
+        const reason = isBrowser ? "This agent cannot take browser screenshots." : "This agent can only use the browser tool.";
+        logDecision(logFile, ts, "blocked_agent_tool_scope", logIds, { toolName: event.toolName });
+        recordDenial(sessionKey, { reasonCode: "blocked_agent_tool_scope", securitySignal: false, ts, ids: logIds });
+        return { block: true, blockReason: formatBlockReason("blocked_agent_tool_scope", reason) };
       }
 
       // Hard block, independent of LLM analysis: the agent must never be able to

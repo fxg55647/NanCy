@@ -10,6 +10,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test test/*.test.ts",
+    "test:browser-pilot": "node --test tools/scenario-shop/browser-pilot.test.mjs",
     "check": "npm run typecheck && npm test",
     "eval": "node --experimental-strip-types scripts/run-eval.mts",
     "verify:arweave": "node --experimental-strip-types scripts/verify-arweave-anchor.mts"
@@ -19,6 +20,7 @@
     "github-slugger": "^2.0.0",
     "marked": "^18.0.13",
     "openclaw": "^2026.9.4",
+    "playwright-core": "^1.62.1",
     "typescript": "^7.0.2"
   },
   "dependencies": {

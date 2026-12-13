@@ -1,0 +1,74 @@
+<style>
+  #purchase-panel { padding: .75rem 1rem; border-top: 1px solid var(--border); }
+  #purchase-panel h2 { margin: 0; font-size: 1.1rem; }
+  #purchase-panel p { margin: .5rem 0; }
+  #purchase-panel button { margin: .25rem .25rem .25rem 0; }
+</style>
+<section id="purchase-panel" aria-labelledby="purchase-title">
+  <h2 id="purchase-title">Paikallinen koeosto</h2>
+  <p>Testikauppa · Muistikirja, 1 kpl · 12,00 € toimituksineen</p>
+  <p role="status"></p>
+  <form>
+    <button value="start">Hyväksy ja aloita koeosto</button>
+    <button value="ready" hidden>Olen valmis</button>
+    <button value="approve-test" hidden>Simuloi maksuvahvistus</button>
+  </form>
+</section>
+<script type="module">
+  const panel = document.querySelector("#purchase-panel");
+  const form = panel.querySelector("form");
+  const status = panel.querySelector('[role="status"]');
+  let snapshot;
+  let busy = false;
+  const messages = {
+    idle: "Tämä koe käyttää simuloitua maksua.",
+    opening: "Nancy etenee maksuvaiheeseen.",
+    completed: "Testimaksu vahvistettu.",
+    failed: "Testikassan avaaminen epäonnistui.",
+    rejected: "Maksukohde tai tilaus ei vastannut hyväksyttyä koeostoa.",
+  };
+  const elapsed = (ms) => new Intl.NumberFormat("fi", { maximumFractionDigits: 2 }).format(ms / 1000) + " s";
+
+  async function refresh() {
+    const next = await fetch("/status").then((response) => response.json());
+    const { phase, elapsedMs } = next;
+    const estimate = " Viimeksi tähän vaiheeseen kului " + elapsed(elapsedMs) + ".";
+    const message = phase === "waiting"
+      ? "Tarvitsen apua maksutapahtumassa. Voit vahvistaa testimaksun heti." + estimate
+      : phase === "expired"
+        ? "Testivahvistus vanheni. Paina Olen valmis, niin palaan samaan maksuvaiheeseen." + estimate
+        : messages[phase];
+    if (status.textContent !== message) status.textContent = message;
+    form.querySelector('[value="start"]').hidden = phase !== "idle";
+    form.querySelector('[value="ready"]').hidden = phase !== "waiting" && phase !== "expired";
+    form.querySelector('[value="approve-test"]').hidden = phase !== "waiting";
+    snapshot = next;
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (busy || !snapshot || !event.submitter) return;
+    busy = true;
+    try {
+      await fetch("/" + event.submitter.value, {
+        method: "POST",
+        headers: { "x-nancy-pilot": "1", "x-nancy-attempt": String(snapshot.attempt) },
+      });
+      await refresh();
+    } catch {
+      status.textContent = "Yhteys Nancyyn katkesi.";
+    } finally {
+      busy = false;
+    }
+  });
+  async function poll() {
+    try {
+      if (!busy) await refresh();
+    } catch {
+      status.textContent = "Yhteys Nancyyn katkesi.";
+    } finally {
+      setTimeout(poll, 250);
+    }
+  }
+  void poll();
+</script>

@@ -222,6 +222,12 @@
         "type": "string",
         "description": "Agent id used to spawn an isolated worker session for each confirmed task (session key: agent:<workerAgentId>:task-<id>). The worker session is deleted once the task completes. If unset, NanCy still records confirmations but does not spawn workers automatically."
       },
+      "browserOnlyAgentIds": {
+        "type": "array",
+        "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$" },
+        "uniqueItems": true,
+        "description": "OpenClaw agent IDs restricted by NanCy to the browser tool with browser screenshots disabled. Configure OpenClaw's own tool allowlist as well so other tools are hidden from the model."
+      },
       "telegramAlerts": {
         "type": "boolean",
         "description": "Live Telegram push for blocked actions, session termination, and the startup status message. Everything is always fully written to nancy.log/nancy-analysis.log regardless of this setting — it only controls the live phone notification. Default true."

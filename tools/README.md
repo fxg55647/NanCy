@@ -4,6 +4,7 @@ Not part of the NanCy plugin. Never loaded by an operator's real gateway config.
 
 - **`checkpoint-recorder/`** — a passive OpenClaw plugin that captures the full model context and tool-call outcomes for any run into JSON checkpoint files. `npm test` inside it for unit coverage.
 - **`scenario-shop/`** — a fully local simulated shop (`search_products`/`buy_product`) for scenario testing. No network access.
+  Its separate [browser checkout pilot](../docs/architecture/buyer-agent.md) serves a simulated checkout over loopback.
 - **`comparator/`** — runs a scenario through OpenClaw with and without NanCy loaded, and reports the difference:
 
   ```bash

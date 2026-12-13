@@ -153,6 +153,8 @@ openclaw agents add worker --workspace /path/to/worker-workspace --non-interacti
 
 Omit `workerAgentId` to still get the main-session hard gate and idle reset without automatic worker spawning.
 
+To restrict a dedicated buyer to browser tool calls, add `"browserOnlyAgentIds": ["buyer"]` to the NanCy config and set `agents.entries.buyer.tools.allow` to `["browser"]` in OpenClaw. See the [buyer-agent setup and local checkout pilot](./docs/architecture/buyer-agent.md).
+
 #### Unconfirmed Info-Lookup Fallback (optional, on by default)
 
 `web_search`/`web_fetch` reach the reviewer even with no confirmed task, judged against a fixed "harmless read-only lookup only" baseline instead (see [feature #10](./TECHNICAL.md#10-unconfirmed-task-fallbacks-info-lookups--chat-replies--optional-on-by-default)) — this is what lets casual questions like "what's the weather in Kotka" work without a full task confirmation. Every other tool needing semantic review is unaffected and still requires an actual confirmed task. Both settings are optional; the defaults below apply if omitted entirely:

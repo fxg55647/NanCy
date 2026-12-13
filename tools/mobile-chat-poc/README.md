@@ -1,5 +1,9 @@
 # Mobile chat POC — A2A-backed
 
+The shared phone and desktop browser interface is the target for buyer-agent
+payment assistance. The [local checkout pilot](../../docs/architecture/buyer-agent.md)
+serves this web page with a simulated payment panel and exercises the retry flow separately from A2A.
+
 Status: **the full confirmation dance is verified working end-to-end over a
 real A2A session against a real model** — `blocked_no_confirmed_task` →
 `confirmation_requested` → `"y"` → `confirmation_granted` → the next

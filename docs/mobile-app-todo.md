@@ -16,6 +16,8 @@ Sovitut lähtökohdat:
 
 ## Yhteys nykyiseen Nancyyn
 
+Ostoagentin käyttöliittymäksi on valittu sama selaimessa toimiva Nancy puhelimelle ja tietokoneelle. Maksuavun HTML-lomake kuuluu tähän käyttöliittymään. Alla oleva natiivisovelluksen suunnitelma koskee korjaamon työnkulkua. Oston paikallinen selainkoe ja varsinaisen integraation avoimet kohdat on kuvattu [ostoagentin suunnitelmassa](architecture/buyer-agent.md).
+
 Nykyinen projekti on OpenClaw-agentin tehtävävaltuutusta ja toimintaa valvova Nancy SSIL -lisäosa. Mobiilisovellus tarvitsee sen ympärille käyttöliittymän ja luotetun palvelurajapinnan.
 
 README kuvaa koodin omistaman tehtävävahvistuksen ja suojatut ohjaustiedostot. Mobiilin painikkeita, lomakkeita tai puhetta ei saa vain tulkita agentin itse tuottamaksi hyväksynnäksi. Nykyinen tarkennus- ja estokäyttäytyminen sekä vahvistuksen voimassaolo on tarkistettava toteutuksesta ennen mobiiliprotokollan suunnittelua.

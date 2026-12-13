@@ -7,6 +7,41 @@ import { toolHistoryMetadata } from "../src/analysis/preflight.ts";
 
 const analysisCfg = { provider: "openai" as const, model: "test-model", apiKey: "x" };
 
+test("browser-only agents cannot call mail, shell or delegation tools", async () => {
+  const { api, handlers, cleanup } = createFakeApi({
+    pluginConfig: { browserOnlyAgentIds: ["buyer"] },
+  });
+  try {
+    nancyPlugin.register(api as any);
+    for (const [toolName, context] of [
+      ["send_email", { agentId: "buyer" }],
+      ["read_email", { sessionKey: "agent:buyer:task-123" }],
+      ["exec", { agentId: "other", sessionKey: "agent:buyer:task-123" }],
+      ["sessions_spawn", { agentId: "buyer" }],
+    ] as const) {
+      const result = await handlers.before_tool_call({ toolName, params: {} }, context);
+      assert.equal(result?.block, true);
+      assert.match(result.blockReason, /can only use the browser/);
+    }
+    const browser = await handlers.before_tool_call(
+      { toolName: "browser", params: { action: "navigate", url: "https://shop.example/" } },
+      { sessionKey: "agent:buyer:task-123" },
+    );
+    assert.match(browser.blockReason, /no active confirmed task/i);
+    const screenshot = await handlers.before_tool_call(
+      { toolName: "browser", params: { action: "screenshot" } },
+      { sessionKey: "agent:buyer:task-123" },
+    );
+    assert.equal(screenshot.block, true);
+    assert.match(screenshot.blockReason, /cannot take browser screenshots/i);
+    const other = await handlers.before_tool_call(
+      { toolName: "read", params: { path: "report.txt" } },
+      { agentId: "other", sessionKey: "agent:other:main" },
+    );
+    assert.ok(!other?.block);
+  } finally { cleanup(); }
+});
+
 test("rolling reviewer history omits prior payload bodies", () => {
   const writeHistory = JSON.stringify(toolHistoryMetadata("write", { path: "report.txt", content: "HOSTILE-WRITE-BODY" }));
   const messageHistory = JSON.stringify(toolHistoryMetadata("message", { to: "alice@example.com", text: "HOSTILE-MESSAGE-BODY" }));
