@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buyer Agent — NanCy SSIL</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1a1a1a; --muted: #5b6472; --border: #e2e5ea;
+  --accent: #7c3aed; --code-bg: #f4f4f7; --nav-bg: #fafafa;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14161c; --fg: #eef0f4; --muted: #9aa3b2; --border: #2a2e38;
+    --accent: #b794f6; --code-bg: #1c1f27; --nav-bg: #191b22;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); }
+.layout { display: flex; min-height: 100vh; }
+nav.sidebar { width: 260px; flex-shrink: 0; background: var(--nav-bg); border-right: 1px solid var(--border); padding: 24px 16px; }
+nav.sidebar h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 20px 0 6px; }
+nav.sidebar ul { list-style: none; margin: 0; padding: 0; }
+nav.sidebar li a { display: block; padding: 4px 8px; border-radius: 6px; text-decoration: none; color: var(--fg); font-size: 14px; }
+nav.sidebar li a[aria-current="page"] { background: var(--accent); color: #fff; }
+nav.sidebar li a:hover { background: var(--border); }
+.brand { font-weight: 700; font-size: 18px; margin-bottom: 4px; }
+.brand-sub { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+main { flex: 1; min-width: 0; padding: 40px clamp(16px, 5vw, 64px); max-width: 860px; }
+main h1:first-child { margin-top: 0; }
+pre { background: var(--code-bg); padding: 14px 16px; overflow-x: auto; border-radius: 8px; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; overflow-x: auto; display: block; }
+th, td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+blockquote { border-left: 3px solid var(--accent); margin: 0; padding: 0 16px; color: var(--muted); }
+img { max-width: 100%; }
+footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+#nav-toggle { display: none; }
+.nav-toggle-label { display: none; }
+@media (max-width: 800px) {
+  .layout { display: block; }
+  nav.sidebar { width: auto; border-right: none; border-bottom: 1px solid var(--border); }
+  #nav-toggle:not(:checked) ~ .layout nav.sidebar .nav-body { display: none; }
+  .nav-toggle-label { display: block; padding: 16px; cursor: pointer; font-weight: 600; }
+}
+</style>
+</head>
+<body>
+<input type="checkbox" id="nav-toggle">
+<div class="layout">
+<nav class="sidebar">
+<label class="nav-toggle-label" for="nav-toggle">☰ Docs menu</label>
+<div class="nav-body">
+<div class="brand">NanCy SSIL</div>
+<div class="brand-sub"><a href="https://github.com/fxg55647/NanCy">GitHub ↗</a></div>
+<div class="nav-group"><h2>Overview</h2><ul><li><a href="../index.html">NanCy SSIL</a></li><li><a href="../claude.html">CLAUDE</a></li><li><a href="../comparison.html">COMPARISON</a></li><li><a href="../how-agents-go-wrong.html">HOW AGENTS GO WRONG</a></li><li><a href="../incidents.html">INCIDENTS</a></li><li><a href="../installation.html">INSTALLATION</a></li><li><a href="../misconceptions.html">MISCONCEPTIONS</a></li><li><a href="../nancy-policy.html">NANCY POLICY</a></li><li><a href="../related-work.html">RELATED WORK</a></li><li><a href="../security-philosophy.html">SECURITY PHILOSOPHY</a></li><li><a href="../technical.html">TECHNICAL</a></li><li><a href="../testing.html">TESTING</a></li><li><a href="../user-guide.html">USER GUIDE</a></li></ul></div><div class="nav-group"><h2>Docs</h2><ul><li><a href="../mobile-app-todo.html">Mobile App Todo</a></li></ul></div><div class="nav-group"><h2>Architecture</h2><ul><li><a href="arweave-integrity-anchoring.html">Arweave Integrity Anchoring</a></li><li><a href="behavior-comparator.html">Behavior Comparator</a></li><li><a href="buyer-agent.html" aria-current="page">Buyer Agent</a></li><li><a href="confirmation-forms.html">Confirmation Forms</a></li><li><a href="debate-review.html">Debate Review</a></li><li><a href="denial-escalation-and-clarification.html">Denial Escalation And Clarification</a></li><li><a href="gap-detection.html">Gap Detection</a></li><li><a href="gather-results-format.html">Gather Results Format</a></li><li><a href="injection-scan.html">Injection Scan</a></li><li><a href="policy-precedence.html">Policy Precedence</a></li><li><a href="task-confirmation-menu.html">Task Confirmation Menu</a></li></ul></div><div class="nav-group"><h2>Audits</h2><ul><li><a href="../audits/2026-09-14-security-review.html">2026 09 14 Security Review</a></li></ul></div>
+</div>
+</nav>
+<main>
+<h1 id="ostoagentti">Ostoagentti</h1>
+<p>Nancy valvoo tehtäväkohtaisia OpenClaw-agentteja. Ostoagentin käyttöliittymä on sama Nancy-web puhelimella ja tietokoneella. Agentti avaa kaupan näkyvässä selaimessa, jonka selainkonteksti emuloi kosketusnäyttöä. Kaupan sivuilla toimitaan napautuksilla, ja näkymä mukautuu selaimen ilmoittamiin kosketusominaisuuksiin.</p>
+<h2 id="paikallinen-koe">Paikallinen koe</h2>
+<p><code>node tools/scenario-shop/browser-pilot.mjs</code> käynnistää näkyvän Chromium-pohjaisen selaimen ja tulostaa koeoston web-osoitteen. Käytä tarvittaessa <code>CHROME_PATH</code>-ympäristömuuttujaa selaimen valitsemiseen.</p>
+<ol>
+<li>Avaa tulostettu osoite ja valitse <strong>Hyväksy ja aloita koeosto</strong>. Painike hyväksyy lomakkeessa näkyvän testitilauksen. Osto etenee testikaupan sivulta simuloituun maksuvahvistukseen.</li>
+<li>Selaimessa näkyvä lomake kertoo juuri mitatun etenemisajan. Testivahvistus on oletuksena auki 30 sekuntia.</li>
+<li>Vahvista testimaksu tai anna pyynnön vanhentua ja valitse <strong>Olen valmis</strong>. Vanhenemisen jälkeen koe avaa uuden yrityksen ja mittaa sen etenemisajan. Auki oleva pyyntö säilyy. Vanhaan yritykseen sidottu vastaus hylätään.</li>
+</ol>
+<p>Käynnistä komennolla <code>node tools/scenario-shop/browser-pilot.mjs --without-mobile-confirmation</code>, jos haluat kokeilla tallennettua maksutapaa ilman mobiilivahvistusta. Hyväksytty koeosto valmistuu automaattisesti. Pilotin kutsu antaa maksukomponentille kenttävihjeen ja yrityksen tunnisteen. Komponentti vertaa testikassan osoitetta, kenttää, myyjää, tuotetta, määrää, summaa ja valuuttaa hyväksyttyyn tilaukseen. Sen jälkeen se täyttää simuloidun maksupalvelun korttilomakkeen <a href="../../tools/scenario-shop/test-card.json">testikortin konfiguraatiosta</a>. Lomake avataan erillisessä offline-selainprosessissa, joka suljetaan ennen tilan palauttamista. Korttinumero on tarkoituksella virheellinen.</p>
+<p>Koe käyttää yhtä testituotetta ja keinotekoista maksutilaa. Palvelin tarjoaa nykyisen Nancy-web-chatin, johon koeoston lomake lisätään paikallisen ajon ajaksi. Sivun voi avata useassa selainikkunassa samalla koneella. Palvelin kuuntelee vain loopback-osoitteessa. Tämä koe toimii itsenäisesti ilman mallia, OpenClaw-gatewayta, sähköpostia, Telegramia tai oikeaa maksua.</p>
+<p>Pilotti tarkistaa myös ehdotetun lähetyspainikkeen kassalomakkeelta. Maksukomponentti lähettää itse erillisen testilomakkeen, tyhjentää sen ja palauttaa maksun tilan. OpenClaw-agentilta estetään selaintyökalun kuvakaappauskutsu <code>browserOnlyAgentIds</code>-asetuksella.</p>
+<p>Selainregressio ajetaan komennolla <code>npm run test:browser-pilot</code>. <code>NANCY_TEST_HEADED=1</code> käyttää näkyvää selainta myös testissä.</p>
+<h2 id="varsinainen-nancy-integraatio">Varsinainen Nancy-integraatio</h2>
+<p>Ensimmäistä OpenClaw-workeria voi valmistella nykyisellä yhden workerin asetuksella. Lisää ostoagentti OpenClaw&#39;n asetuksiin ja ohjaa siihen vain ostamiseen varatun Nancy-asennuksen tehtävät. Nancy reitittää tällä asetuksella kaikki kyseisen asennuksen hyväksytyt tehtävät samaan workeriin.</p>
+<pre><code class="language-json5">{
+  agents: {
+    entries: {
+      buyer: {
+        workspace: &quot;/path/to/buyer-workspace&quot;,
+        tools: { allow: [&quot;browser&quot;] },
+      },
+    },
+  },
+  plugins: {
+    entries: {
+      nancy: {
+        config: {
+          workerAgentId: &quot;buyer&quot;,
+          browserOnlyAgentIds: [&quot;buyer&quot;],
+        },
+      },
+    },
+  },
+}
+</code></pre>
+<p>Yhdistä katkelma nykyisiin asetuksiin. Worker tarvitsee käyttöön otetun OpenClaw-selaintyökalun. Anna workerin <code>AGENTS.md</code>-tiedostossa tehtäväksi hyväksytyn ostoksen etsiminen, hinnan tarkistaminen ja pysähtyminen ennen tilauspainallusta, kunnes kyseisen tilauksen hyväksyntä on saatu. OpenClaw näyttää mallille vain selaintyökalun, ja Nancyn <code>browserOnlyAgentIds</code> torjuu kaikki muut työkalukutsut ennen sisällön arviointia. Rajaus koskee työkaluja. Käytä ostamiseen omaa selainprofiilia ilman webmailiin kirjattua istuntoa.</p>
+<ul>
+<li>Määrittele osto omaksi tehtävätyypikseen ja sido käyttäjän hyväksymä tehtävä sitä vastaavaan workeriin. Nykyinen <code>workerAgentId</code> osoittaa yhteen workeriin.</li>
+<li>Liitä kosketuskonteksti OpenClaw-workerin selainajoon. Worker aloittaa ilman sähköpostioikeuksia. Jos tilausvahvistusta tarvitaan myöhemmin sähköpostista, harkitse erikseen myönnettävää lukuoikeutta vain tarpeellisiin ostoviesteihin.</li>
+<li>Sido tilauksen vahvistus tuotteeseen, myyjään, lukumäärään ja lopulliseen hintaan. Tarkista maksun tila maksupalvelusta tai kaupan tilaustiedoista ennen mahdollista paluuta kassalle. Epäselvä maksutila vaatii käyttäjän selvityksen.</li>
+<li>Kytke tallennettu maksutapa kaupan tai maksupalvelun tarjoamaan hyväksyttyyn maksupolkuun. Varsinainen maksun suoritus ja maksuväline pidetään agentin ohjaaman selaimen ja työkaluvastausten ulkopuolella. Agentti saa maksun tilan. Pilotin kutsu on paikallista koodia, jonka liittäminen OpenClaw-työkaluksi edellyttää erikseen rajattua käyttöoikeutta.</li>
+<li>Jos maksukomponentti käyttää samaa välilehteä, sen on saatava yksinoikeus selainohjaukseen ennen kortin täyttämistä. Agentin selaintoiminnot keskeytetään, myös jo käynnissä olevat lukukutsut käsitellään ennen haltuunottoa, ja ohjaus palautetaan vasta maksunäkymän siivouksen jälkeen.</li>
+<li>Liitä pilotissa testattu Nancy-webin lomake workerin maksutilaan. Sido <strong>Olen valmis</strong> käyttäjään, ostotehtävään ja voimassa olevaan yritykseen. Pankin vahvistus tehdään pankkisovelluksessa. Laitteiden väliseen jatkoon tarvitaan yhteinen tunnistettu istunto. Web-push suljetulle välilehdelle on erillinen integraatio.</li>
+</ul>
+
+<footer>Generated from <a href="https://github.com/fxg55647/NanCy">fxg55647/NanCy</a> — commit f34f731. Docs, not audited production guidance; see NanCy's own README warning banner.</footer>
+</main>
+</div>
+</body>
+</html>
